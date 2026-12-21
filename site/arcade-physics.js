@@ -63,6 +63,13 @@
     return true;
   }
 
+  function fighterHitTest(attacker, defender, range, verticalRange) {
+    const dx = defender.x - attacker.x;
+    return Math.abs(dx) < range &&
+      dx * attacker.facing > 0 &&
+      Math.abs(attacker.y - defender.y) < verticalRange;
+  }
+
   // The tail cell is free on a non-growing move because it vacates this tick.
   function snakeMoveIsSafe(head, snake, columns, rows, willGrow) {
     if (head.x < 0 || head.y < 0 || head.x >= columns || head.y >= rows) return false;
@@ -98,6 +105,7 @@
     pongPaddleBounce,
     sweptVerticalOverlap,
     segmentIntersectsAabb,
+    fighterHitTest,
     nextGridDirection,
     snakeMoveIsSafe,
     mazeDistances
