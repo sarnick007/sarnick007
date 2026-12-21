@@ -763,6 +763,12 @@
     }catch(error){console.warn('Rejected chess move:',error);}
   }
 
+  function chessMoveRequest(move) {
+    const request={from:move.from,to:move.to};
+    if(move.promotion)request.promotion=move.promotion;
+    return request;
+  }
+
   function evaluateChessPosition(game,perspective) {
     if(game.isCheckmate())return game.turn()===perspective?-100000:100000;
     if(game.isDraw())return 0;
@@ -784,7 +790,7 @@
     moves.sort((a,b)=>((b.captured?chessPieceValue[b.captured]||0:0)+(b.promotion?800:0))-((a.captured?chessPieceValue[a.captured]||0:0)+(a.promotion?800:0)));
     let best=maximizing?-Infinity:Infinity;
     for(const move of moves){
-      game.move({from:move.from,to:move.to,promotion:move.promotion||'q'});
+      game.move(chessMoveRequest(move));
       const value=chessMinimax(game,depth-1,alpha,beta,perspective);game.undo();
       if(maximizing){best=Math.max(best,value);alpha=Math.max(alpha,best);}
       else{best=Math.min(best,value);beta=Math.min(beta,best);}
@@ -796,7 +802,7 @@
     const moves=chessGame.moves({verbose:true});if(!moves.length)return null;
     let best=-Infinity,choices=[];
     for(const move of moves){
-      chessGame.move({from:move.from,to:move.to,promotion:move.promotion||'q'});
+      chessGame.move(chessMoveRequest(move));
       const score=chessMinimax(chessGame,2,-Infinity,Infinity,'b');chessGame.undo();
       if(score>best){best=score;choices=[move];}else if(score===best)choices.push(move);
     }
@@ -805,7 +811,7 @@
   function computerChessMove(job) {
     if(job!==chessJob||chessMode!=='cpu'||!chessGame||chessGame.turn()!=='b'||chessIsOver())return;
     const move=chooseComputerChessMove();chessThinking=false;
-    if(move)playChessMove({from:move.from,to:move.to,promotion:move.promotion||'q'});else renderChess();
+    if(move)playChessMove(chessMoveRequest(move));else renderChess();
   }
   function undoChess() {
     if(!chessGame||chessThinking)return;
