@@ -1,0 +1,536 @@
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('screen');
+  const ctx = canvas.getContext('2d');
+  const menuView = document.getElementById('menu-view');
+  const gameView = document.getElementById('game-view');
+  const overlay = document.getElementById('game-overlay');
+  const overlayTitle = document.getElementById('overlay-title');
+  const overlayCopy = document.getElementById('overlay-copy');
+  const overlayStart = document.getElementById('overlay-start');
+  const activeTitle = document.getElementById('active-title');
+  const activeSubtitle = document.getElementById('active-subtitle');
+  const controlHint = document.getElementById('control-hint');
+  const scoreEl = document.getElementById('score');
+  const extraScore = document.getElementById('extra-score');
+  const pauseButton = document.getElementById('pause-game');
+  const soundButton = document.getElementById('sound-game');
+  const touchpad = document.getElementById('touchpad');
+  const actionPad = document.getElementById('action-pad');
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const keys = new Set();
+  const keyMap = {
+    ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down',
+    ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right',
+    Space:'fire', KeyJ:'punch', KeyK:'kick', KeyL:'block',
+    KeyX:'fire', KeyZ:'punch', KeyC:'kick', ShiftLeft:'block'
+  };
+  const games = {
+    maze:{title:'Maze Munch',subtitle:'MAZE CHASE · 1 PLAYER',hint:'Arrow keys / WASD or the touch pad. Collect every orb and avoid the sentinels.'},
+    pong:{title:'Pong',subtitle:'CLASSIC · PLAYER VS CPU',hint:'W / S or ↑ / ↓ to move your paddle. First to 7 points wins.'},
+    space:{title:'Space Defender',subtitle:'ALIEN SHOOTER · 1 PLAYER',hint:'A / D or ← / → to move. Hold Space or FIRE to shoot.'},
+    fighter:{title:'Shadow Duel',subtitle:'ARCADE FIGHTER · PLAYER VS CPU',hint:'A / D to move · W to jump · J punch · K kick · L block.'},
+    snake:{title:'Snake Lab',subtitle:'ARCADE CLASSIC · HIGH SCORE',hint:'Arrow keys / WASD or the touch pad. Eat the energy cells and avoid your tail.'}
+  };
+  let current = null;
+  let state = null;
+  let running = false;
+  let lastFrame = 0;
+  let accumulator = 0;
+  let soundOn = false;
+  let audioContext = null;
+  let highScores = {};
+  try { highScores = JSON.parse(localStorage.getItem('sarnick-arcade-scores') || '{}'); } catch (_) { highScores = {}; }
+
+  function setScore(value, suffix) {
+    scoreEl.textContent = String(Math.max(0, Math.floor(value || 0)));
+    extraScore.textContent = suffix || '';
+    if (current && Number(value) > Number(highScores[current] || 0)) {
+      highScores[current] = Math.floor(value);
+      try { localStorage.setItem('sarnick-arcade-scores', JSON.stringify(highScores)); } catch (_) {}
+    }
+  }
+
+  function beep(freq = 440, duration = .07, type = 'sine') {
+    if (!soundOn) return;
+    try {
+      audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.value = freq;
+      gain.gain.setValueAtTime(.055, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function showOverlay(title, copy, button = 'START GAME') {
+    overlayTitle.textContent = title;
+    overlayCopy.textContent = copy;
+    overlayStart.textContent = button;
+    overlay.hidden = false;
+  }
+
+  function hideOverlay() { overlay.hidden = true; }
+
+  function setMenu() {
+    running = false;
+    current = null;
+    keys.clear();
+    gameView.classList.remove('active');
+    menuView.classList.remove('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function openGame(id) {
+    if (!games[id]) return;
+    current = id;
+    keys.clear();
+    menuView.classList.add('hidden');
+    gameView.classList.add('active');
+    activeTitle.textContent = games[id].title;
+    activeSubtitle.textContent = games[id].subtitle;
+    controlHint.textContent = games[id].hint;
+    const isFighter = id === 'fighter';
+    touchpad.classList.toggle('show-touch', !isFighter);
+    actionPad.classList.toggle('show-touch', id === 'fighter' || id === 'space');
+    if (id === 'fighter') touchpad.classList.add('show-touch');
+    if (id === 'space') actionPad.classList.add('show-touch');
+    setupGame();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function beginGame() {
+    if (!state) return;
+    running = true;
+    hideOverlay();
+    pauseButton.textContent = 'Ⅱ PAUSE';
+    lastFrame = 0;
+    accumulator = 0;
+  }
+
+  function pauseGame() {
+    if (!state) return;
+    if (running) {
+      running = false;
+      pauseButton.textContent = '▶ RESUME';
+      showOverlay('Paused', 'Your run is safe. Jump back in whenever you are ready.', 'RESUME');
+    } else if (!state.over) {
+      beginGame();
+    }
+  }
+
+  function finishGame(title, copy) {
+    running = false;
+    state.over = true;
+    pauseButton.textContent = '↻ PLAY AGAIN';
+    beep(175,.22,'triangle');
+    showOverlay(title, copy, 'PLAY AGAIN');
+  }
+
+  function setupGame() {
+    running = false;
+    pauseButton.textContent = 'Ⅱ PAUSE';
+    state = {over:false};
+    keys.clear();
+    setScore(0, '');
+    if (current === 'maze') initMaze();
+    if (current === 'pong') initPong();
+    if (current === 'space') initSpace();
+    if (current === 'fighter') initFighter();
+    if (current === 'snake') initSnake();
+    drawGame();
+    const instructions = {
+      maze:'Guide your explorer through the maze. Collect every orb and stay clear of the sentinels.',
+      pong:'Move your paddle with W / S or the arrow keys. Return the ball past the CPU paddle.',
+      space:'Move left and right, then hold Space or FIRE. Clear the formation before it reaches you.',
+      fighter:'Move with A / D, jump with W, punch with J, kick with K, and hold L to block.',
+      snake:'Use the arrows or WASD to steer. Eat the glowing energy cell and do not collide with yourself.'
+    };
+    showOverlay('Ready, player one?', instructions[current], 'START GAME');
+  }
+
+  // ---------- Shared drawing helpers ----------
+  function clear(bg = '#07101e') {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle = 'rgba(123,166,220,.055)';
+    ctx.lineWidth = 1;
+    for (let x=0;x<W;x+=32) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y=0;y<H;y+=32) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  }
+  function rounded(x,y,w,h,r,color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x,y,w,h,r);
+    ctx.fill();
+  }
+  function text(str,x,y,size=16,color='#dff6ff',align='center') {
+    ctx.fillStyle = color;
+    ctx.font = '800 ' + size + 'px ui-monospace, SFMono-Regular, Consolas, monospace';
+    ctx.textAlign = align;
+    ctx.fillText(str,x,y);
+  }
+  function drawGame() {
+    if (!current || !state) return;
+    if (current === 'maze') drawMaze();
+    if (current === 'pong') drawPong();
+    if (current === 'space') drawSpace();
+    if (current === 'fighter') drawFighter();
+    if (current === 'snake') drawSnake();
+  }
+
+  // ---------- Maze Munch: original maze-chase game ----------
+  const mazeRows = [
+    '####################',
+    '#........##........#',
+    '#.##.##..##..##.##.#',
+    '#..................#',
+    '#.##.#.######.#.##.#',
+    '#....#...##...#....#',
+    '####.###.##.###.####',
+    '#....#...##...#....#',
+    '#.##.#.######.#.##.#',
+    '#..................#',
+    '#.##.##..##..##.##.#',
+    '#........##........#',
+    '####################'
+  ];
+  const mt = 34, mx = 140, my = 48;
+  function initMaze() {
+    const dots = new Set();
+    mazeRows.forEach((row,y)=>row.split('').forEach((ch,x)=>{if(ch!== '#') dots.add(x+','+y);}));
+    state.player = {x:1,y:1,dir:'right'};
+    state.ghosts = [
+      {x:18,y:1,color:'#ff6c9f',step:0},
+      {x:18,y:11,color:'#70d6ff',step:1},
+      {x:1,y:11,color:'#c6a3ff',step:2}
+    ];
+    state.dots = dots;
+    state.mazeAcc = 0;
+    state.ghostAcc = 0;
+    state.lives = 3;
+    state.score = 0;
+    state.level = 1;
+    setScore(0,' · LIVES 3');
+  }
+  function mazeOpen(x,y) {
+    return y>=0 && y<mazeRows.length && x>=0 && x<mazeRows[0].length && mazeRows[y][x] !== '#';
+  }
+  function directionFromKeys() {
+    if (keys.has('up')) return {x:0,y:-1,name:'up'};
+    if (keys.has('down')) return {x:0,y:1,name:'down'};
+    if (keys.has('left')) return {x:-1,y:0,name:'left'};
+    if (keys.has('right')) return {x:1,y:0,name:'right'};
+    return null;
+  }
+  function mazeStep() {
+    const dir = directionFromKeys();
+    if (dir && mazeOpen(state.player.x+dir.x,state.player.y+dir.y)) {
+      state.player.x += dir.x; state.player.y += dir.y; state.player.dir = dir.name;
+    }
+    const key = state.player.x+','+state.player.y;
+    if (state.dots.has(key)) {
+      state.dots.delete(key); state.score += 10; setScore(state.score,' · LIVES '+state.lives); beep(700,.035,'square');
+      if (!state.dots.size) finishGame('Maze cleared!', 'All energy orbs collected. Final score: '+state.score+'.');
+    }
+  }
+  function moveGhost(ghost) {
+    const options = [{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]
+      .filter(d=>mazeOpen(ghost.x+d.x,ghost.y+d.y));
+    if (!options.length) return;
+    const target = state.player;
+    options.sort((a,b)=>{
+      const da=Math.abs(ghost.x+a.x-target.x)+Math.abs(ghost.y+a.y-target.y);
+      const db=Math.abs(ghost.x+b.x-target.x)+Math.abs(ghost.y+b.y-target.y);
+      return da-db;
+    });
+    let chosen = Math.random()<.25 ? options[Math.floor(Math.random()*options.length)] : options[0];
+    ghost.x += chosen.x; ghost.y += chosen.y;
+  }
+  function updateMaze(dt) {
+    state.mazeAcc += dt; state.ghostAcc += dt;
+    while(state.mazeAcc>=140) { state.mazeAcc-=140; mazeStep(); if(state.over) return; }
+    while(state.ghostAcc>=330) {
+      state.ghostAcc-=330;
+      state.ghosts.forEach(moveGhost);
+      const caught = state.ghosts.some(g=>g.x===state.player.x && g.y===state.player.y);
+      if (caught) {
+        state.lives--;
+        beep(150,.2,'sawtooth');
+        if (state.lives<=0) finishGame('Caught in the maze', 'The sentinels got you. Final score: '+state.score+'.');
+        else {
+          state.player={x:1,y:1,dir:'right'};
+          state.ghosts.forEach((g,i)=>{g.x=i===2?1:18;g.y=i===1?11:1;});
+          setScore(state.score,' · LIVES '+state.lives);
+        }
+      }
+    }
+  }
+  function drawMaze() {
+    clear('#080d1b');
+    const tile=mt;
+    mazeRows.forEach((row,y)=>row.split('').forEach((ch,x)=>{
+      const px=mx+x*tile, py=my+y*tile;
+      if(ch==='#') {
+        rounded(px+1,py+1,tile-2,tile-2,6,'#152c55');
+        ctx.strokeStyle='rgba(77,184,255,.35)';ctx.lineWidth=1;ctx.strokeRect(px+4,py+4,tile-8,tile-8);
+      } else if(state.dots.has(x+','+y)) {
+        ctx.beginPath();ctx.arc(px+tile/2,py+tile/2,3.2,0,Math.PI*2);ctx.fillStyle='#f8e7aa';ctx.fill();
+      }
+    }));
+    state.ghosts.forEach(g=>{
+      const gx=mx+g.x*tile+tile/2, gy=my+g.y*tile+tile/2;
+      ctx.fillStyle=g.color;ctx.beginPath();ctx.arc(gx,gy-2,11,Math.PI,0);ctx.lineTo(gx+11,gy+9);ctx.lineTo(gx+5,gy+5);ctx.lineTo(gx,gy+9);ctx.lineTo(gx-5,gy+5);ctx.lineTo(gx-11,gy+9);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(gx-4,gy-2,3,0,Math.PI*2);ctx.arc(gx+4,gy-2,3,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#14223a';ctx.beginPath();ctx.arc(gx-3,gy-2,1.4,0,Math.PI*2);ctx.arc(gx+5,gy-2,1.4,0,Math.PI*2);ctx.fill();
+    });
+    const p=state.player, px=mx+p.x*tile+tile/2, py=my+p.y*tile+tile/2;
+    ctx.save();ctx.shadowColor='#ffdd50';ctx.shadowBlur=18;ctx.fillStyle='#ffe45c';ctx.beginPath();ctx.arc(px,py,12,0,Math.PI*2);ctx.fill();ctx.restore();
+    const mouth=.28+Math.abs(Math.sin(performance.now()/95))*.25;
+    const angles={right:0,left:Math.PI,up:-Math.PI/2,down:Math.PI/2}[p.dir]||0;
+    ctx.fillStyle='#080d1b';ctx.beginPath();ctx.moveTo(px,py);ctx.arc(px,py,13,angles-mouth,angles+mouth);ctx.closePath();ctx.fill();
+    text('ENERGY ORBS: '+state.dots.size, W/2, 518, 13, '#8fa9cc');
+  }
+
+  // ---------- Pong ----------
+  function initPong() {
+    state.p1=0;state.p2=0;state.leftY=H/2-54;state.rightY=H/2-54;
+    state.ball={x:W/2,y:H/2,vx:380,vy:220,r:9};state.leftH=108;state.rightH=108;state.over=false;
+    setScore(0,' · CPU 0');
+  }
+  function updatePong(dt) {
+    const speed=430, limit=H-state.leftH;
+    if(keys.has('up'))state.leftY-=speed*dt;
+    if(keys.has('down'))state.leftY+=speed*dt;
+    state.leftY=Math.max(16,Math.min(limit-16,state.leftY));
+    const target=state.ball.y-state.rightH/2;
+    state.rightY += Math.sign(target-state.rightY)*Math.min(Math.abs(target-state.rightY),Math.max(190,Math.abs(state.ball.vy)*.72)*dt);
+    state.rightY=Math.max(16,Math.min(limit-16,state.rightY));
+    const b=state.ball;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.y-b.r<12||b.y+b.r>H-12){b.vy*=-1;beep(270,.025);}
+    if(b.vx<0 && b.x-b.r<54 && b.x>34 && b.y>state.leftY && b.y<state.leftY+state.leftH){
+      b.x=57;b.vx=Math.abs(b.vx)*1.045;b.vy+=((b.y-(state.leftY+state.leftH/2))/54)*145;beep(420,.04);
+    }
+    if(b.vx>0 && b.x+b.r>W-54 && b.x<W-34 && b.y>state.rightY && b.y<state.rightY+state.rightH){
+      b.x=W-57;b.vx=-Math.abs(b.vx)*1.035;b.vy+=((b.y-(state.rightY+state.rightH/2))/54)*145;beep(420,.04);
+    }
+    if(b.x<0){state.p2++;setScore(state.p1,' · CPU '+state.p2);servePong(-1);}
+    if(b.x>W){state.p1++;setScore(state.p1,' · CPU '+state.p2);servePong(1);}
+    if(state.p1>=7||state.p2>=7)finishGame(state.p1>state.p2?'You win!':'CPU wins', 'Final score: '+state.p1+' — '+state.p2+'.');
+  }
+  function servePong(direction) { state.ball={x:W/2,y:H/2,vx:direction*380,vy:(Math.random()-.5)*340,r:9}; }
+  function drawPong() {
+    clear('#07101c');
+    ctx.setLineDash([12,14]);ctx.strokeStyle='rgba(180,214,244,.3)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2,15);ctx.lineTo(W/2,H-15);ctx.stroke();ctx.setLineDash([]);
+    rounded(35,state.leftY,18,state.leftH,8,'#42e8ff');rounded(W-53,state.rightY,18,state.rightH,8,'#b18cff');
+    ctx.save();ctx.shadowColor='#fff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(state.ball.x,state.ball.y,state.ball.r,0,Math.PI*2);ctx.fillStyle='#f4fbff';ctx.fill();ctx.restore();
+    text(String(state.p1),W*.25,75,42,'#dffaff');text(String(state.p2),W*.75,75,42,'#e8ddff');
+    text('FIRST TO 7',W/2,H-23,12,'#7891b5');
+  }
+
+  // ---------- Space Defender ----------
+  function spawnWave() {
+    state.enemies=[];
+    for(let row=0;row<4;row++)for(let col=0;col<9;col++)state.enemies.push({x:250+col*58,y:94+row*49,row,col,alive:true});
+    state.enemyDir=1;state.enemyDrop=0;state.bullets=[];state.enemyShots=[];state.fireClock=0;state.wave++;
+  }
+  function initSpace() {
+    state.shipX=W/2;state.bullets=[];state.enemyShots=[];state.fireClock=0;state.enemyFire=0;state.score=0;state.lives=3;state.wave=0;
+    spawnWave();state.wave=1;setScore(0,' · LIVES 3');
+  }
+  function updateSpace(dt) {
+    if(keys.has('left'))state.shipX-=440*dt;if(keys.has('right'))state.shipX+=440*dt;
+    state.shipX=Math.max(35,Math.min(W-35,state.shipX));
+    state.fireClock-=dt;
+    if(keys.has('fire')&&state.fireClock<=0){state.bullets.push({x:state.shipX,y:468,vy:-560});state.fireClock=.23;beep(640,.025,'square');}
+    state.bullets.forEach(b=>b.y+=b.vy*dt);state.bullets=state.bullets.filter(b=>b.y>30);
+    const pace=34+state.wave*8;
+    let edge=false;
+    state.enemies.forEach(e=>{if(!e.alive)return;e.x+=state.enemyDir*pace*dt;if(e.x>W-35||e.x<35)edge=true;});
+    if(edge){state.enemyDir*=-1;state.enemies.forEach(e=>{e.y+=14;});}
+    state.enemyFire-=dt;
+    if(state.enemyFire<=0&&state.enemies.some(e=>e.alive)){
+      const alive=state.enemies.filter(e=>e.alive), shooter=alive[Math.floor(Math.random()*alive.length)];
+      state.enemyShots.push({x:shooter.x,y:shooter.y+12,vy:260+state.wave*20});state.enemyFire=.85;
+    }
+    state.enemyShots.forEach(b=>b.y+=b.vy*dt);state.enemyShots=state.enemyShots.filter(b=>b.y<H+20);
+    state.bullets.forEach(b=>{
+      const hit=state.enemies.find(e=>e.alive&&Math.abs(e.x-b.x)<20&&Math.abs(e.y-b.y)<17);
+      if(hit){hit.alive=false;b.y=-20;state.score+=10;setScore(state.score,' · WAVE '+state.wave);beep(230,.05,'triangle');}
+    });
+    state.enemyShots.forEach(b=>{if(Math.abs(b.x-state.shipX)<24&&b.y>452&&b.y<500){b.y=H+30;state.lives--;setScore(state.score,' · LIVES '+state.lives);beep(120,.16,'sawtooth');}});
+    if(state.enemies.some(e=>e.alive&&e.y>440))finishGame('Defence breached', 'The formation reached your line. Final score: '+state.score+'.');
+    if(state.lives<=0)finishGame('Ship destroyed', 'You defended for '+state.wave+' wave(s). Final score: '+state.score+'.');
+    if(state.enemies.every(e=>!e.alive)){state.wave++;state.enemies=[];for(let row=0;row<4;row++)for(let col=0;col<9;col++)state.enemies.push({x:250+col*58,y:90+row*47,row,col,alive:true});state.enemyDir=state.wave%2?1:-1;state.enemyFire=.5;}
+  }
+  function drawSpace() {
+    clear('#050b19');
+    for(let i=0;i<70;i++){const x=(i*137)%W,y=(i*83)%H;ctx.fillStyle='rgba(197,225,255,'+(.15+(i%4)*.1)+')';ctx.fillRect(x,y,2,2);}
+    state.enemies.forEach(e=>{if(!e.alive)return;const c=e.row===0?'#b99cff':e.row===1?'#69e5ff':e.row===2?'#79eabf':'#ffe178';ctx.fillStyle=c;ctx.fillRect(e.x-15,e.y-9,30,18);ctx.fillRect(e.x-20,e.y-3,7,10);ctx.fillRect(e.x+13,e.y-3,7,10);ctx.fillStyle='#10182b';ctx.fillRect(e.x-8,e.y-3,4,5);ctx.fillRect(e.x+5,e.y-3,4,5);});
+    ctx.save();ctx.shadowColor='#42e8ff';ctx.shadowBlur=18;ctx.fillStyle='#42e8ff';ctx.beginPath();ctx.moveTo(state.shipX,463);ctx.lineTo(state.shipX-21,498);ctx.lineTo(state.shipX+21,498);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.fillStyle='#fff';state.bullets.forEach(b=>ctx.fillRect(b.x-2,b.y-8,4,13));ctx.fillStyle='#ff77cb';state.enemyShots.forEach(b=>ctx.fillRect(b.x-3,b.y-5,6,14));
+    text('WAVE '+state.wave, W/2, 30, 14, '#9eb7d8');
+  }
+
+  // ---------- Shadow Duel: original, lightweight fighting game ----------
+  function makeFighter(x,color,accent) { return {x,y:430,vy:0,hp:100,color,accent,action:'idle',actionTime:0,cooldown:0,blocking:false}; }
+  function initFighter() {
+    state.player=makeFighter(245,'#45dff5','#d9fcff');state.cpu=makeFighter(715,'#b28bff','#f3dfff');
+    state.playerFacing=1;state.cpuFacing=-1;state.roundTime=0;state.aiClock=1.1;state.score=0;
+    setScore(0,' · RIVAL 100%');
+  }
+  function fighterAttack(attacker,defender,type) {
+    if(attacker.cooldown>0)return;
+    const range=type==='kick'?130:105;
+    attacker.action=type;attacker.actionTime=.28;attacker.cooldown=type==='kick'?.7:.48;
+    const dx=Math.abs(attacker.x-defender.x);
+    if(dx<range && Math.abs(attacker.y-defender.y)<80) {
+      const damage=defender.blocking? (type==='kick'?3:2) : (type==='kick'?13:8);
+      defender.hp=Math.max(0,defender.hp-damage);
+      beep(defender.blocking?260:110,.08,defender.blocking?'triangle':'sawtooth');
+      state.score+=defender.blocking?1:damage;setScore(state.score,' · RIVAL '+Math.ceil(state.cpu.hp)+'%');
+      defender.x += attacker.x<defender.x?18:-18;
+    } else beep(340,.035);
+  }
+  function updateFighter(dt) {
+    const p=state.player,c=state.cpu;
+    p.cooldown=Math.max(0,p.cooldown-dt);c.cooldown=Math.max(0,c.cooldown-dt);
+    p.actionTime=Math.max(0,p.actionTime-dt);c.actionTime=Math.max(0,c.actionTime-dt);
+    if(p.actionTime===0&&p.action!=='idle')p.action='idle';
+    if(c.actionTime===0&&c.action!=='idle')c.action='idle';
+    p.blocking=keys.has('block');
+    if(keys.has('left'))p.x-=250*dt;if(keys.has('right'))p.x+=250*dt;
+    p.x=Math.max(75,Math.min(885,p.x));
+    if((keys.has('up')||keys.has('jump'))&&p.y>=430){p.vy=-470;}
+    if(keys.has('punch'))fighterAttack(p,c,'punch');
+    if(keys.has('kick'))fighterAttack(p,c,'kick');
+    p.vy+=1100*dt;p.y+=p.vy*dt;if(p.y>430){p.y=430;p.vy=0;}
+    const distance=Math.abs(c.x-p.x);
+    state.aiClock-=dt;
+    c.blocking=distance<110&&Math.random()<.012;
+    if(distance>102)c.x+=Math.sign(p.x-c.x)*Math.min(150*dt,distance-102);
+    if(state.aiClock<=0&&distance<145){fighterAttack(c,p,Math.random()<.5?'kick':'punch');state.aiClock=.65+Math.random()*.65;}
+    else if(state.aiClock<=0)state.aiClock=.2;
+    if(c.hp<=0)finishGame('Victory!', 'You won the duel. Final score: '+state.score+'.');
+    if(p.hp<=0)finishGame('Knockout', 'The rival took the round. Try a different combination of moves.');
+  }
+  function drawFighterPerson(f,face,label) {
+    const x=f.x,y=f.y-(f.y<430?8:0);
+    ctx.save();ctx.translate(x,y);ctx.scale(face,1);
+    ctx.strokeStyle=f.color;ctx.lineWidth=13;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.shadowColor=f.color;ctx.shadowBlur=12;
+    ctx.beginPath();ctx.arc(0,-89,18,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-70);ctx.lineTo(0,-27);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-61);ctx.lineTo(27,-48);ctx.lineTo(42,-60);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-61);ctx.lineTo(-23,-46);ctx.lineTo(-40,-55);ctx.stroke();
+    if(f.action==='punch'){ctx.beginPath();ctx.moveTo(0,-61);ctx.lineTo(34,-55);ctx.lineTo(64,-58);ctx.stroke();}
+    if(f.action==='kick'){ctx.beginPath();ctx.moveTo(0,-27);ctx.lineTo(25,-12);ctx.lineTo(59,-17);ctx.stroke();}
+    if(f.blocking){ctx.beginPath();ctx.moveTo(0,-61);ctx.lineTo(18,-80);ctx.lineTo(31,-59);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(0,-27);ctx.lineTo(-17,0);ctx.moveTo(0,-27);ctx.lineTo(20,0);ctx.stroke();
+    ctx.restore();
+    text(label,x,42,12,'#a9bad3');
+  }
+  function drawFighter() {
+    clear('#100b1c');
+    const grd=ctx.createLinearGradient(0,300,0,H);grd.addColorStop(0,'rgba(85,58,133,.05)');grd.addColorStop(1,'rgba(16,11,28,.95)');ctx.fillStyle=grd;ctx.fillRect(0,280,W,260);
+    ctx.strokeStyle='rgba(201,174,255,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,444);ctx.lineTo(W,444);ctx.stroke();
+    for(let x=40;x<W;x+=80){ctx.strokeStyle='rgba(151,122,214,.07)';ctx.beginPath();ctx.moveTo(x,444);ctx.lineTo(x-35,H);ctx.stroke();}
+    rounded(70,55,340,17,8,'#392b53');rounded(70,55,340*state.player.hp/100,17,8,'#42e8ff');
+    rounded(550,55,340,17,8,'#392b53');rounded(550+340*(1-state.cpu.hp/100),55,340*state.cpu.hp/100,17,8,'#ba8aff');
+    text('PLAYER 1',70,42,12,'#a7eefa','left');text('RIVAL',890,42,12,'#d9c4ff','right');
+    drawFighterPerson(state.player,1,'YOU');drawFighterPerson(state.cpu,-1,'CPU');
+    text('SHADOW DUEL',W/2,510,15,'#a995cb');
+  }
+
+  // ---------- Snake Lab ----------
+  function initSnake() {
+    state.cols=30;state.rows=16;state.cell=26;state.sx=90;state.sy=62;
+    state.snake=[{x:14,y:8},{x:13,y:8},{x:12,y:8}];state.dir={x:1,y:0};state.food=spawnSnakeFood();
+    state.snakeAcc=0;state.score=0;state.over=false;setScore(0,' · BEST '+(highScores.snake||0));
+  }
+  function spawnSnakeFood() {
+    let f;do{f={x:Math.floor(Math.random()*state.cols),y:Math.floor(Math.random()*state.rows)};}while(state.snake&&state.snake.some(p=>p.x===f.x&&p.y===f.y));return f;
+  }
+  function updateSnake(dt) {
+    state.snakeAcc+=dt;
+    while(state.snakeAcc>=.105){
+      state.snakeAcc-=.105;
+      const d=directionFromKeys();if(d&&!(d.x===-state.dir.x&&d.y===-state.dir.y))state.dir={x:d.x,y:d.y};
+      const head={x:state.snake[0].x+state.dir.x,y:state.snake[0].y+state.dir.y};
+      const eating=head.x===state.food.x&&head.y===state.food.y;
+      const check=eating?state.snake:state.snake.slice(0,-1);
+      if(head.x<0||head.y<0||head.x>=state.cols||head.y>=state.rows||check.some(p=>p.x===head.x&&p.y===head.y)){
+        finishGame('Snake crashed', 'Final score: '+state.score+'. Best: '+(highScores.snake||0)+'.');return;
+      }
+      state.snake.unshift(head);
+      if(eating){state.score+=10;setScore(state.score,' · BEST '+Math.max(highScores.snake||0,state.score));state.food=spawnSnakeFood();beep(720,.04,'square');}
+      else state.snake.pop();
+    }
+  }
+  function drawSnake() {
+    clear('#07111d');
+    const c=state.cell,ox=state.sx,oy=state.sy;
+    for(let y=0;y<state.rows;y++)for(let x=0;x<state.cols;x++){ctx.strokeStyle='rgba(112,160,205,.06)';ctx.strokeRect(ox+x*c,oy+y*c,c,c);}
+    ctx.save();ctx.shadowColor='#ff69c8';ctx.shadowBlur=17;rounded(ox+state.food.x*c+5,oy+state.food.y*c+5,c-10,c-10,7,'#ff69c8');ctx.restore();
+    state.snake.forEach((p,i)=>rounded(ox+p.x*c+2,oy+p.y*c+2,c-4,c-4,6,i===0?'#b8fbff':'#42cfe8'));
+    text('ENERGY CELLS',W/2,515,12,'#87a0c4');
+  }
+
+  function update(dt) {
+    if(!running||!state||state.over)return;
+    if(current==='maze')updateMaze(dt);
+    if(current==='pong')updatePong(dt);
+    if(current==='space')updateSpace(dt);
+    if(current==='fighter')updateFighter(dt);
+    if(current==='snake')updateSnake(dt);
+  }
+  function frame(now) {
+    const dt=lastFrame?Math.min((now-lastFrame)/1000,.05):0;
+    lastFrame=now;
+    update(dt);
+    if(current)drawGame();
+    requestAnimationFrame(frame);
+  }
+
+  document.querySelectorAll('[data-game]').forEach(button=>button.addEventListener('click',()=>openGame(button.dataset.game)));
+  document.getElementById('start-arcade').addEventListener('click',()=>document.querySelector('.section-head').scrollIntoView({behavior:'smooth'}));
+  document.getElementById('back-to-menu').addEventListener('click',setMenu);
+  document.getElementById('restart-game').addEventListener('click',setupGame);
+  document.getElementById('pause-game').addEventListener('click',pauseGame);
+  overlayStart.addEventListener('click',()=>{if(state&&state.over)setupGame();beginGame();});
+  soundButton.addEventListener('click',()=>{
+    soundOn=!soundOn;soundButton.textContent=soundOn?'♫ SOUND ON':'♫ SOUND OFF';soundButton.setAttribute('aria-pressed',String(soundOn));if(soundOn)beep(520,.06);
+  });
+
+  document.addEventListener('keydown',event=>{
+    if(!current)return;
+    const mapped=keyMap[event.code];
+    if(mapped){keys.add(mapped);event.preventDefault();}
+    if(event.code==='Escape'){setMenu();}
+    if(event.code==='Enter'&&overlay.hidden===false){if(state&&state.over)setupGame();beginGame();}
+  });
+  document.addEventListener('keyup',event=>{const mapped=keyMap[event.code];if(mapped)keys.delete(mapped);});
+  window.addEventListener('blur',()=>{keys.clear();if(running)pauseGame();});
+
+  document.querySelectorAll('[data-key]').forEach(button=>{
+    const key=button.dataset.key;
+    const down=e=>{e.preventDefault();keys.add(key);if(key==='fire'&&!running&&current==='space')beginGame();};
+    const up=e=>{e.preventDefault();keys.delete(key);};
+    button.addEventListener('pointerdown',down);
+    button.addEventListener('pointerup',up);
+    button.addEventListener('pointerleave',up);
+    button.addEventListener('pointercancel',up);
+    button.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+
+  requestAnimationFrame(frame);
+})();
