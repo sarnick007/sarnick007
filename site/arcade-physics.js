@@ -43,6 +43,26 @@
     return { x: requested.x, y: requested.y };
   }
 
+  // Liang–Barsky segment/axis-aligned-box test with an optional projectile radius.
+  function segmentIntersectsAabb(x1, y1, x2, y2, left, top, right, bottom, radius = 0) {
+    left -= radius; top -= radius; right += radius; bottom += radius;
+    const dx = x2 - x1, dy = y2 - y1;
+    let t0 = 0, t1 = 1;
+    const p = [-dx, dx, -dy, dy];
+    const q = [x1 - left, right - x1, y1 - top, bottom - y1];
+    for (let i = 0; i < 4; i++) {
+      if (p[i] === 0) {
+        if (q[i] < 0) return false;
+      } else {
+        const ratio = q[i] / p[i];
+        if (p[i] < 0) t0 = Math.max(t0, ratio);
+        else t1 = Math.min(t1, ratio);
+        if (t0 > t1) return false;
+      }
+    }
+    return true;
+  }
+
   // The tail cell is free on a non-growing move because it vacates this tick.
   function snakeMoveIsSafe(head, snake, columns, rows, willGrow) {
     if (head.x < 0 || head.y < 0 || head.x >= columns || head.y >= rows) return false;
@@ -77,6 +97,7 @@
     clamp,
     pongPaddleBounce,
     sweptVerticalOverlap,
+    segmentIntersectsAabb,
     nextGridDirection,
     snakeMoveIsSafe,
     mazeDistances
