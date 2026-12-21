@@ -869,6 +869,11 @@
   });
 
   document.addEventListener('keydown',event=>{
+    if(chessView.classList.contains('active')&&event.code==='Escape'){
+      event.preventDefault();
+      setMenu();
+      return;
+    }
     if(!current)return;
     const mapped=keyMap[event.code];
     if(mapped){
