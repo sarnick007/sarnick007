@@ -46,6 +46,14 @@ test('Swept 2D collision checks moving projectiles against a moving-player relat
   assert.equal(Physics.segmentIntersectsAabb(-16, 50, -16, 50, -10, 45, 10, 55, 6), true);
 });
 
+test('Fighter hitboxes respect facing direction, attack range and vertical separation', () => {
+  const player = { x: 200, y: 430, facing: 1 };
+  assert.equal(Physics.fighterHitTest(player, { x: 290, y: 430 }, 108, 86), true);
+  assert.equal(Physics.fighterHitTest(player, { x: 290, y: 430 }, 80, 86), false);
+  assert.equal(Physics.fighterHitTest(player, { x: 150, y: 430 }, 108, 86), false);
+  assert.equal(Physics.fighterHitTest(player, { x: 250, y: 340 }, 108, 86), false);
+});
+
 test('Snake rejects reverse turns and accepts perpendicular turns', () => {
   const right = { x: 1, y: 0 };
   assert.equal(Physics.nextGridDirection(right, { x: -1, y: 0 }), null);
