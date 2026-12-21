@@ -101,9 +101,11 @@
     controlHint.textContent = games[id].hint;
     const isFighter = id === 'fighter';
     touchpad.classList.toggle('show-touch', !isFighter);
-    actionPad.classList.toggle('show-touch', id === 'fighter' || id === 'space');
-    if (id === 'fighter') touchpad.classList.add('show-touch');
-    if (id === 'space') actionPad.classList.add('show-touch');
+    actionPad.hidden = !(id === 'fighter' || id === 'space');
+    actionPad.querySelectorAll('[data-key]').forEach(button => {
+      const key = button.dataset.key;
+      button.hidden = id === 'space' ? key !== 'fire' : !['jump','punch','kick','block'].includes(key);
+    });
     setupGame();
     window.scrollTo({top:0,behavior:'smooth'});
   }
