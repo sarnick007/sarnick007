@@ -73,9 +73,26 @@
   let chessEngineReady = null;
   function loadChessEngine() {
     if (!chessEngineReady) {
-      chessEngineReady = import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm')
-        .then(module => { ChessEngine = module.Chess; return ChessEngine; })
-        .catch(error => { chessEngineReady = null; console.error('Chess engine failed to load:', error); throw error; });
+      chessEngineReady = (async () => {
+        const cdns = [
+          'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm',
+          'https://esm.sh/chess.js@1.4.0?bundle'
+        ];
+        let lastError = null;
+        for (const url of cdns) {
+          try {
+            const module = await import(url);
+            if (typeof module.Chess !== 'function') throw new Error('Chess constructor missing from ' + url);
+            ChessEngine = module.Chess;
+            return ChessEngine;
+          } catch (error) {
+            lastError = error;
+            console.warn('Chess engine source unavailable:', url, error);
+          }
+        }
+        chessEngineReady = null;
+        throw lastError || new Error('No chess engine source could be loaded.');
+      })();
     }
     return chessEngineReady;
   }
