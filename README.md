@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sarnick007/sarnick007/main/holographic-header.svg" width="100%" alt="Sarnick Patra — animated holographic developer banner" />
+  <img src="https://raw.githubusercontent.com/sarnick007/sarnick007/main/arcade-intro.svg" width="100%" alt="Animated retro arcade banner saying I'm Sarnick" />
 </p>
 
 <h1 align="center">Hi, I'm Sarnick 👋</h1>
