@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0B1020,50:0EA5E9,100:8B5CF6&height=190&section=header&text=SARNICK%20PATRA&fontSize=46&fontColor=FFFFFF&animation=fadeIn&fontAlignY=36&desc=BUILDING%20%7C%20LEARNING%20%7C%20CONTRIBUTING&descAlignY=60&descSize=14" width="100%" alt="Sarnick Patra profile banner" />
+  <img src="https://raw.githubusercontent.com/sarnick007/sarnick007/main/holographic-header.svg" width="100%" alt="Sarnick Patra — animated holographic developer banner" />
 </p>
 
 <h1 align="center">Hi, I'm Sarnick 👋</h1>
