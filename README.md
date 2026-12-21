@@ -1,86 +1,111 @@
-<div align="center">
-  <img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="100%" alt="Tech Banner" />
-</div>
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0B1020,50:0EA5E9,100:8B5CF6&height=190&section=header&text=SARNICK%20PATRA&fontSize=46&fontColor=FFFFFF&animation=fadeIn&fontAlignY=36&desc=BUILDING%20%7C%20LEARNING%20%7C%20CONTRIBUTING&descAlignY=60&descSize=14" width="100%" alt="Sarnick Patra profile banner" />
+</p>
 
-<h1 align="center">
-  Hi <img src="https://raw.githubusercontent.com/MartinHeinz/MartinHeinz/master/wave.gif" width="35px" alt="wave">, I'm Sarnick Patra
-</h1>
+<h1 align="center">Hi, I'm Sarnick 👋</h1>
 
 <p align="center">
   <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&amp;weight=600&amp;size=22&amp;pause=1000&amp;color=0E75B6&amp;center=true&amp;vCenter=true&amp;width=800&amp;lines=Second-year+Information+Technology+student+at+NSEC;GSSoC+Advocate+%26+Tech+Community+Builder;Competitive+Quizzer;Currently+learning+french" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=19&pause=1000&color=42E8FF&center=true&vCenter=true&width=850&lines=Second-year+B.Tech+IT+student+at+NSEC;Open-source+contributor+%26+tech+community+builder;Exploring+Python%2C+AI%2FML%2C+backend+systems+%26+cybersecurity;Competitive+quizzer+%7C+Literature+%26+cinema+enthusiast" alt="Typing introduction" />
   </a>
 </p>
 
-<p align="center"> 
-  <img src="https://komarev.com/ghpvc/?username=sarnick007&amp;label=Profile%20views&amp;color=0e75b6&amp;style=for-the-badge" alt="sarnick007" /> 
-  <a href="https://twitter.com/sarnickpatra" target="blank"><img src="https://img.shields.io/twitter/follow/sarnickpatra?logo=twitter&amp;style=for-the-badge&amp;color=1DA1F2" alt="sarnickpatra" /></a> 
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=sarnick007&label=PROFILE%20VIEWS&color=0ea5e9&style=for-the-badge" alt="Profile views" />
+  <a href="https://github.com/sarnick007?tab=repositories"><img src="https://img.shields.io/badge/Explore-My%20Repositories-8b5cf6?style=for-the-badge&logo=github&logoColor=white" alt="Explore repositories" /></a>
+  <a href="mailto:patrasarnick@gmail.com"><img src="https://img.shields.io/badge/Contact-Email-0ea5e9?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
 </p>
 
-<p align="center"> 
-  <a href="https://github.com/ryo-ma/github-profile-trophy"><img src="https://github-profile-trophy.vercel.app/?username=sarnick007&amp;theme=radical&amp;no-frame=true&amp;no-bg=true&amp;margin-w=15" alt="sarnick007" /></a> 
+---
+
+## \`whoami\` — A little about me
+
+- 🎓 Second-year **B.Tech Information Technology** student at **NSEC**.
+- 🛠️ Interested in building practical software, developer tools, AI-assisted workflows, and automation.
+- 🌱 Currently exploring **Data Structures & Algorithms, Python backend development, machine learning, and cybersecurity**.
+- 🤝 Active in tech communities and collaborative projects; I enjoy bringing people together to build and learn.
+- 🧠 Outside tech: an enthusiastic reader of literature and science fiction, a cinema enthusiast, and a competitive quizzer.
+
+## 🚀 Selected work
+
+| Project | What it does |
+|:--|:--|
+| [Sentinel ID Console](https://github.com/sarnick007/sentinel-id-console) | AI-assisted fake identity and document screening concept focused on blockchain and cybersecurity. |
+| [Discord Bot](https://github.com/sarnick007/Discord-Bot) | A Python-based Discord bot project exploring automation and integrations. |
+| [HawkEye-git](https://github.com/shrguhaneogi-pixel/HawkEye-git) | Team project: explainable, confidence-aware GitHub issue triage with maintainer-approved automation. |
+
+## 🧰 Languages, tools & technologies
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=c,cpp,python,java,html,css,js,bash&theme=dark" alt="Programming languages" />
+  <br/><br/>
+  <img src="https://skillicons.dev/icons?i=git,github,mysql,fastapi,flask,django,postgres,mongodb&theme=dark" alt="Tools and frameworks" />
 </p>
 
-<img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/aqua.gif" width="100%" alt="divider" />
+---
 
-<div>
-  <img align="right" src="https://cdn.dribbble.com/users/1162077/screenshots/3848914/programmer.gif" alt="coding gif" width="350" />
-  
-  - 🔭 I’m currently working on **hosting automated bots and projects on cloud platforms**
+## 📊 GitHub profile stats
 
-  - 🌱 I’m currently learning **nuances of Data Structures & Algorithms (DSA), C++ memory management, asynchronous programming (asyncio) in Python, and the French language**
+<p align="center">
+  <img width="64%" src="https://github-stats-extended.vercel.app/api?username=sarnick007&theme=chartreuse-dark&show_icons=true&hide_border=true" alt="Sarnick's GitHub statistics" />
+  <img width="35%" src="https://github-stats-extended.vercel.app/api/top-langs?username=sarnick007&layout=compact&langs_count=10&theme=highcontrast&hide_border=true" alt="Most used languages" />
+</p>
 
-  - 👯 I’m looking to collaborate on **open-source contributions, innovative IT projects, or tech community building**
+<p align="center">
+  <img width="60%" src="https://streak-stats.demolab.com?user=sarnick007&theme=chartreuse-dark&hide_border=true" alt="GitHub contribution streak" />
+</p>
 
-  - 🤝 I’m looking for help with **exploring advanced cloud hosting techniques and scaling community tech initiatives**
+<p align="center">
+  <img src="https://github-profile-trophy.vercel.app/?username=sarnick007&theme=matrix&no-frame=true&no-bg=true&margin-w=8&row=1" alt="GitHub profile trophies" />
+</p>
 
-  - 📫 How to reach me: **patrasarnick@gmail.com**
+---
 
-  - ⚡ Fun fact: **When I'm not studying my engineering curriculum, I'm an avid reader of classic and sci-fi works of literature and a competitive quizzer**
-</div>
+## 🐍 Contribution ecosystem
 
-<br/>
-<br/>
-<img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/aqua.gif" width="100%" alt="divider" />
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sarnick007/sarnick007/output/github-contribution-grid-snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sarnick007/sarnick007/output/github-contribution-grid-snake.svg" />
+    <img src="https://raw.githubusercontent.com/sarnick007/sarnick007/output/github-contribution-grid-snake.svg" alt="Animated snake moving across Sarnick's GitHub contribution grid" width="100%" />
+  </picture>
+</p>
 
-<h3 align="center">
-  <img src="https://media.giphy.com/media/WUlplcMpM1Xqn4zCRW/giphy.gif" width="30" alt="gear gif"> 
-  Languages and Tools
-</h3>
-<p align="center"> 
-  <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=c,cpp,python,java,bash,html,css,arduino&amp;theme=dark" /><br><br>
-    <img src="https://skillicons.dev/icons?i=gcp,git,django,flask,matlab,mongodb,mysql,postgres&amp;theme=dark" />
+### Contribution heatmap
+
+<p align="center">
+  <img src="https://ghchart.rshah.org/0ea5e9/sarnick007" alt="Sarnick's GitHub contribution heatmap" width="100%" />
+</p>
+
+### Activity graph
+
+<p align="center">
+  <a href="https://github.com/ashutosh00710/github-readme-activity-graph">
+    <img src="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=sarnick007&theme=tokyo-night&hide_border=true&area=true" alt="Sarnick's GitHub activity graph" width="100%" />
   </a>
 </p>
 
-<br/>
+---
 
-<h3 align="center">
-  <img src="https://media.giphy.com/media/VgCDab876fQ0DuvtUq/giphy.gif" width="30" alt="chart gif"> 
-  GitHub Analytics
-</h3>
+## 🎮 Take a break — play Snake
+
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs?username=sarnick007&amp;show_icons=true&amp;locale=en&amp;layout=compact&amp;theme=tokyonight" alt="sarnick007" />
-  &nbsp;
-  <img src="https://github-readme-stats.vercel.app/api?username=sarnick007&amp;show_icons=true&amp;locale=en&amp;theme=tokyonight" alt="sarnick007" />
+  <a href="https://sarnick007.github.io/sarnick007/">
+    <img src="https://img.shields.io/badge/▶%20PLAY%20SNAKE-Launch%20the%20mini%20game-42e8ff?style=for-the-badge&labelColor=101827" alt="Play the Snake game" />
+  </a>
+</p>
+
+<p align="center"><sub>Keyboard: arrow keys / WASD · Space: pause · Enter: restart · Mobile touch controls included.</sub></p>
+
+---
+
+## 🤝 Let's connect
+
+<p align="center">
+  <a href="https://github.com/sarnick007"><img src="https://img.shields.io/badge/GitHub-sarnick007-181717?style=for-the-badge&logo=github" alt="GitHub" /></a>
+  <a href="mailto:patrasarnick@gmail.com"><img src="https://img.shields.io/badge/Email-Say%20hello-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
 </p>
 
 <p align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=sarnick007&amp;theme=tokyonight" alt="sarnick007" />
-</p>
-
-<img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/aqua.gif" width="100%" alt="divider" />
-
-<h3 align="center">🤝 Connect with me</h3>
-<p align="center">
-  <a href="https://twitter.com/sarnickpatra" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/twitter.svg" alt="sarnickpatra" height="40" width="50" /></a>
-  <a href="https://linkedin.com/in/sarnick patra" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg" alt="sarnick patra" height="40" width="50" /></a>
-  <a href="https://fb.com/sarnick patra" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/facebook.svg" alt="sarnick patra" height="40" width="50" /></a>
-  <a href="https://instagram.com/sarnick_patra" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/instagram.svg" alt="sarnick_patra" height="40" width="50" /></a>
-  <a href="https://www.youtube.com/c/sarnick patra" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/youtube.svg" alt="sarnick patra" height="40" width="50" /></a>
-</p>
-
-<p align="center">
-  <img src="https://media.giphy.com/media/LnQjpWaON8nhr21vNW/giphy.gif" width="200" alt="footer gif">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:8B5CF6,50:0EA5E9,100:0B1020&height=100&section=footer" width="100%" alt="Footer wave" />
 </p>
