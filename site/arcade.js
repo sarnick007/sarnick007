@@ -70,9 +70,15 @@
   let chessPassColor = null;
   let chessAiTimer = null;
   let chessJob = 0;
-  const chessEngineReady = import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm')
-    .then(module => { ChessEngine = module.Chess; return ChessEngine; })
-    .catch(error => { console.error('Chess engine failed to load:', error); throw error; });
+  let chessEngineReady = null;
+  function loadChessEngine() {
+    if (!chessEngineReady) {
+      chessEngineReady = import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm')
+        .then(module => { ChessEngine = module.Chess; return ChessEngine; })
+        .catch(error => { chessEngineReady = null; console.error('Chess engine failed to load:', error); throw error; });
+    }
+    return chessEngineReady;
+  }
 
   function setScore(value, suffix) {
     scoreEl.textContent = String(Math.max(0, Math.floor(value || 0)));
@@ -658,7 +664,7 @@
       ?'You control White. Select a piece, then a highlighted legal destination. The computer responds as Black.'
       :'White moves first. After each move, pass the same device to the next player and press Ready.';
     try {
-      await chessEngineReady;
+      await loadChessEngine();
       chessGame=new ChessEngine(); chessSelected=null; chessPendingPromotion=null; chessLastMove=null;
       chessFlipped=false; chessThinking=false; chessPassColor=null;
       if(chessAiTimer)clearTimeout(chessAiTimer); chessJob++; renderChess();
