@@ -18,6 +18,19 @@
   const soundButton = document.getElementById('sound-game');
   const touchpad = document.getElementById('touchpad');
   const actionPad = document.getElementById('action-pad');
+  const chessView = document.getElementById('chess-view');
+  const chessModeScreen = document.getElementById('chess-mode-screen');
+  const chessGameScreen = document.getElementById('chess-game-screen');
+  const chessBoardEl = document.getElementById('chess-board');
+  const chessStatusEl = document.getElementById('chess-status');
+  const chessSideStatusEl = document.getElementById('chess-side-status');
+  const chessMovesEl = document.getElementById('chess-moves');
+  const chessMoveCountEl = document.getElementById('chess-move-count');
+  const chessPassOverlay = document.getElementById('chess-pass-overlay');
+  const chessPromotion = document.getElementById('chess-promotion');
+  const chessGameOver = document.getElementById('chess-game-over');
+  const chessGameOverTitle = document.getElementById('chess-result-title');
+  const chessGameOverCopy = document.getElementById('chess-result-copy');
 
   const W = canvas.width;
   const H = canvas.height;
@@ -44,6 +57,22 @@
   let audioContext = null;
   let highScores = {};
   try { highScores = JSON.parse(localStorage.getItem('sarnick-arcade-scores') || '{}'); } catch (_) { highScores = {}; }
+
+  // Chess rules and legal move generation are provided by the pinned chess.js engine.
+  let ChessEngine = null;
+  let chessGame = null;
+  let chessMode = null;
+  let chessSelected = null;
+  let chessPendingPromotion = null;
+  let chessLastMove = null;
+  let chessFlipped = false;
+  let chessThinking = false;
+  let chessPassColor = null;
+  let chessAiTimer = null;
+  let chessJob = 0;
+  const chessEngineReady = import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm')
+    .then(module => { ChessEngine = module.Chess; return ChessEngine; })
+    .catch(error => { console.error('Chess engine failed to load:', error); throw error; });
 
   function setScore(value, suffix) {
     scoreEl.textContent = String(Math.max(0, Math.floor(value || 0)));
@@ -85,13 +114,30 @@
     running = false;
     current = null;
     keys.clear();
+    if (chessAiTimer) clearTimeout(chessAiTimer);
+    chessJob++;
     gameView.classList.remove('active');
+    chessView.classList.remove('active');
     menuView.classList.remove('hidden');
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
   function openGame(id) {
+    if (id === 'chess') {
+      running = false;
+      current = null;
+      keys.clear();
+      if (chessAiTimer) clearTimeout(chessAiTimer);
+      chessJob++;
+      menuView.classList.add('hidden');
+      gameView.classList.remove('active');
+      chessView.classList.add('active');
+      showChessModeScreen();
+      window.scrollTo({top:0,behavior:'smooth'});
+      return;
+    }
     if (!games[id]) return;
+    chessView.classList.remove('active');
     current = id;
     keys.clear();
     menuView.classList.add('hidden');
