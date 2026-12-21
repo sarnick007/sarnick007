@@ -93,11 +93,11 @@
 
 <p align="center">
   <a href="https://sarnick007.github.io/sarnick007/">
-    <img src="https://img.shields.io/badge/▶%20ENTER%20THE%20ARCADE-Play%205%20browser%20games-42e8ff?style=for-the-badge&labelColor=101827" alt="Enter Sarnick’s Arcade — five browser games" />
+    <img src="https://img.shields.io/badge/▶%20ENTER%20THE%20ARCADE-Play%206%20browser%20games-42e8ff?style=for-the-badge&labelColor=101827" alt="Enter Sarnick’s Arcade — six browser games" />
   </a>
 </p>
 
-<p align="center"><sub>Choose from Maze Munch, Pong, Space Defender, Shadow Duel, and Snake Lab. Keyboard and mobile touch controls included.</sub></p>
+<p align="center"><sub>Choose from Maze Munch, Pong, Space Defender, Shadow Duel, Snake Lab, and Chess Arena (vs computer or local two-player). Keyboard and mobile touch controls included.</sub></p>
 
 ---
 
