@@ -31,6 +31,36 @@ jobs:
       - name: Validate arcade JavaScript syntax
         run: node --check site/arcade.js
 
+      - name: Smoke-test chess rules engine
+        run: |
+          curl -fsSL https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm -o /tmp/chess-engine.mjs
+          node --input-type=module <<'NODE'
+          import { Chess } from 'file:///tmp/chess-engine.mjs';
+
+          const game = new Chess();
+          if (game.moves().length !== 20) throw new Error('Unexpected initial legal move count');
+          for (const san of ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'd3', 'Bc5']) game.move(san);
+          const castle = game.moves({ verbose: true }).find(move => move.san === 'O-O');
+          if (!castle) throw new Error('Kingside castling was not generated');
+          game.move('O-O');
+
+          const ep = new Chess();
+          for (const san of ['e4', 'a6', 'e5', 'd5']) ep.move(san);
+          if (!ep.moves({ square: 'e5', verbose: true }).some(move => move.to === 'd6' && move.flags.includes('e'))) {
+            throw new Error('En passant was not generated');
+          }
+
+          const promotion = new Chess('8/P7/8/8/8/8/7k/4K3 w - - 0 1');
+          if (!promotion.moves({ square: 'a7', verbose: true }).some(move => move.promotion === 'q')) {
+            throw new Error('Pawn promotion was not generated');
+          }
+
+          const mate = new Chess();
+          for (const san of ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#']) mate.move(san);
+          if (!mate.isCheckmate()) throw new Error('Checkmate detection failed');
+          console.log('Chess engine smoke tests passed: legal moves, castling, en passant, promotion, checkmate.');
+          NODE
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
