@@ -274,14 +274,23 @@
     return y>=0 && y<mazeRows.length && x>=0 && x<mazeRows[0].length && mazeRows[y][x] !== '#';
   }
   function directionFromKeys() {
-    if (keys.has('up')) return {x:0,y:-1,name:'up'};
-    if (keys.has('down')) return {x:0,y:1,name:'down'};
-    if (keys.has('left')) return {x:-1,y:0,name:'left'};
-    if (keys.has('right')) return {x:1,y:0,name:'right'};
+    if(keys.has('up'))return {x:0,y:-1,name:'up'};
+    if(keys.has('down'))return {x:0,y:1,name:'down'};
+    if(keys.has('left'))return {x:-1,y:0,name:'left'};
+    if(keys.has('right'))return {x:1,y:0,name:'right'};
     return null;
   }
+  const mazeDirections={up:{x:0,y:-1,name:'up'},down:{x:0,y:1,name:'down'},left:{x:-1,y:0,name:'left'},right:{x:1,y:0,name:'right'}};
+  function queueGameDirection(name) {
+    if(!mazeDirections[name])return;
+    if(current==='maze'&&state?.player){state.player.queuedDir=name;return;}
+    if(current==='snake'&&state?.snake&&!state.nextDir){
+      const next=mazeDirections[name],base=state.dir;
+      if(!(next.x===-base.x&&next.y===-base.y))state.nextDir={x:next.x,y:next.y};
+    }
+  }
   function resetMazeActors() {
-    state.player={x:1,y:1,dir:'right'};
+    state.player={x:1,y:1,dir:'right',queuedDir:null};
     state.ghosts.forEach((g,i)=>{g.x=i===2?1:18;g.y=i===0?1:11;});
   }
   function resolveMazeCollision() {
@@ -297,9 +306,11 @@
     return true;
   }
   function mazeStep() {
-    const dir=directionFromKeys();
+    const queued=state.player.queuedDir?mazeDirections[state.player.queuedDir]:null;
+    const dir=queued||directionFromKeys();
     if(dir&&mazeOpen(state.player.x+dir.x,state.player.y+dir.y)){
       state.player.x+=dir.x;state.player.y+=dir.y;state.player.dir=dir.name;
+      if(queued)state.player.queuedDir=null;
     }
     if(resolveMazeCollision())return;
     const key=state.player.x+','+state.player.y;
@@ -583,7 +594,7 @@
     state.snakeAcc+=dt;
     while(state.snakeAcc>=.105){
       state.snakeAcc-=.105;
-      const d=directionFromKeys();if(d&&!(d.x===-state.dir.x&&d.y===-state.dir.y))state.dir={x:d.x,y:d.y};
+      if(state.nextDir){state.dir=state.nextDir;state.nextDir=null;}
       const head={x:state.snake[0].x+state.dir.x,y:state.snake[0].y+state.dir.y};
       const eating=head.x===state.food.x&&head.y===state.food.y;
       const check=eating?state.snake:state.snake.slice(0,-1);
@@ -603,7 +614,7 @@
     clear('#07111d');
     const c=state.cell,ox=state.sx,oy=state.sy;
     for(let y=0;y<state.rows;y++)for(let x=0;x<state.cols;x++){ctx.strokeStyle='rgba(112,160,205,.06)';ctx.strokeRect(ox+x*c,oy+y*c,c,c);}
-    ctx.save();ctx.shadowColor='#ff69c8';ctx.shadowBlur=17;rounded(ox+state.food.x*c+5,oy+state.food.y*c+5,c-10,c-10,7,'#ff69c8');ctx.restore();
+    if(state.food){ctx.save();ctx.shadowColor='#ff69c8';ctx.shadowBlur=17;rounded(ox+state.food.x*c+5,oy+state.food.y*c+5,c-10,c-10,7,'#ff69c8');ctx.restore();}
     state.snake.forEach((p,i)=>rounded(ox+p.x*c+2,oy+p.y*c+2,c-4,c-4,6,i===0?'#b8fbff':'#42cfe8'));
     text('ENERGY CELLS',W/2,515,12,'#87a0c4');
   }
@@ -821,7 +832,11 @@
   document.addEventListener('keydown',event=>{
     if(!current)return;
     const mapped=keyMap[event.code];
-    if(mapped){keys.add(mapped);event.preventDefault();}
+    if(mapped){
+      if(current==='maze'||current==='snake')queueGameDirection(mapped);
+      else keys.add(mapped);
+      event.preventDefault();
+    }
     if(event.code==='Escape'){setMenu();}
     if(event.code==='Enter'&&overlay.hidden===false){if(state&&state.over)setupGame();beginGame();}
   });
@@ -830,7 +845,12 @@
 
   document.querySelectorAll('[data-key]').forEach(button=>{
     const key=button.dataset.key;
-    const down=e=>{e.preventDefault();keys.add(key);if(key==='fire'&&!running&&current==='space')beginGame();};
+    const down=e=>{
+      e.preventDefault();
+      if(current==='maze'||current==='snake')queueGameDirection(key);
+      else keys.add(key);
+      if(key==='fire'&&!running&&current==='space')beginGame();
+    };
     const up=e=>{e.preventDefault();keys.delete(key);};
     button.addEventListener('pointerdown',down);
     button.addEventListener('pointerup',up);
