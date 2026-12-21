@@ -151,8 +151,8 @@
     activeTitle.textContent = games[id].title;
     activeSubtitle.textContent = games[id].subtitle;
     controlHint.textContent = games[id].hint;
-    const isFighter = id === 'fighter';
-    touchpad.classList.toggle('show-touch', !isFighter);
+    // Keep directional/touch controls available for every game on phones and tablets.
+    touchpad.classList.add('show-touch');
     actionPad.hidden = !(id === 'fighter' || id === 'space');
     actionPad.querySelectorAll('[data-key]').forEach(button => {
       const key = button.dataset.key;
