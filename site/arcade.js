@@ -764,5 +764,21 @@
     button.addEventListener('contextmenu',e=>e.preventDefault());
   });
 
+  document.getElementById('chess-vs-cpu').addEventListener('click',()=>startChess('cpu'));
+  document.getElementById('chess-local').addEventListener('click',()=>startChess('local'));
+  document.getElementById('chess-back').addEventListener('click',setMenu);
+  document.getElementById('chess-new').addEventListener('click',showChessModeScreen);
+  document.getElementById('chess-change-mode').addEventListener('click',showChessModeScreen);
+  document.getElementById('chess-restart').addEventListener('click',restartChess);
+  document.getElementById('chess-play-again').addEventListener('click',restartChess);
+  document.getElementById('chess-undo').addEventListener('click',undoChess);
+  document.getElementById('chess-flip').addEventListener('click',()=>{chessFlipped=!chessFlipped;renderChess();});
+  document.getElementById('chess-pass-ready').addEventListener('click',()=>{chessPassColor=null;chessPassOverlay.hidden=true;renderChess();});
+  document.getElementById('chess-promotion-cancel').addEventListener('click',()=>{chessPendingPromotion=null;chessPromotion.hidden=true;});
+  document.querySelectorAll('[data-promotion]').forEach(button=>button.addEventListener('click',()=>{
+    if(!chessPendingPromotion)return;
+    playChessMove({from:chessPendingPromotion.from,to:chessPendingPromotion.to,promotion:button.dataset.promotion});
+  }));
+
   requestAnimationFrame(frame);
 })();
