@@ -530,8 +530,7 @@
     if(attacker.cooldown>0)return;
     const range=type==='kick'?132:108;
     attacker.action=type;attacker.actionTime=.28;attacker.cooldown=type==='kick'?.68:.46;
-    const dx=defender.x-attacker.x;
-    if(Math.abs(dx)<range&&dx*attacker.facing>0&&Math.abs(attacker.y-defender.y)<86){
+    if(Physics.fighterHitTest(attacker,defender,range,86)){
       const damage=defender.blocking?(type==='kick'?3:2):(type==='kick'?13:8);
       defender.hp=Math.max(0,defender.hp-damage);
       beep(defender.blocking?260:110,.08,defender.blocking?'triangle':'sawtooth');
