@@ -280,47 +280,66 @@
     if (keys.has('right')) return {x:1,y:0,name:'right'};
     return null;
   }
+  function resetMazeActors() {
+    state.player={x:1,y:1,dir:'right'};
+    state.ghosts.forEach((g,i)=>{g.x=i===2?1:18;g.y=i===0?1:11;});
+  }
+  function resolveMazeCollision() {
+    if(!state.ghosts.some(g=>g.x===state.player.x&&g.y===state.player.y))return false;
+    state.lives--;
+    beep(150,.2,'sawtooth');
+    if(state.lives<=0){
+      finishGame('Caught in the maze','The sentinels got you. Final score: '+state.score+'.');
+    }else{
+      resetMazeActors();
+      setScore(state.score,' · LIVES '+state.lives);
+    }
+    return true;
+  }
   function mazeStep() {
-    const dir = directionFromKeys();
-    if (dir && mazeOpen(state.player.x+dir.x,state.player.y+dir.y)) {
-      state.player.x += dir.x; state.player.y += dir.y; state.player.dir = dir.name;
+    const dir=directionFromKeys();
+    if(dir&&mazeOpen(state.player.x+dir.x,state.player.y+dir.y)){
+      state.player.x+=dir.x;state.player.y+=dir.y;state.player.dir=dir.name;
     }
-    const key = state.player.x+','+state.player.y;
-    if (state.dots.has(key)) {
-      state.dots.delete(key); state.score += 10; setScore(state.score,' · LIVES '+state.lives); beep(700,.035,'square');
-      if (!state.dots.size) finishGame('Maze cleared!', 'All energy orbs collected. Final score: '+state.score+'.');
+    if(resolveMazeCollision())return;
+    const key=state.player.x+','+state.player.y;
+    if(state.dots.has(key)){
+      state.dots.delete(key);state.score+=10;setScore(state.score,' · LIVES '+state.lives);beep(700,.035,'square');
+      if(!state.dots.size)finishGame('Maze cleared!','All energy orbs collected. Final score: '+state.score+'.');
     }
   }
-  function moveGhost(ghost) {
-    const options = [{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]
-      .filter(d=>mazeOpen(ghost.x+d.x,ghost.y+d.y));
-    if (!options.length) return;
-    const target = state.player;
-    options.sort((a,b)=>{
-      const da=Math.abs(ghost.x+a.x-target.x)+Math.abs(ghost.y+a.y-target.y);
-      const db=Math.abs(ghost.x+b.x-target.x)+Math.abs(ghost.y+b.y-target.y);
-      return da-db;
-    });
-    let chosen = Math.random()<.25 ? options[Math.floor(Math.random()*options.length)] : options[0];
-    ghost.x += chosen.x; ghost.y += chosen.y;
-  }
-  function updateMaze(dt) {
-    state.mazeAcc += dt; state.ghostAcc += dt;
-    while(state.mazeAcc>=140) { state.mazeAcc-=140; mazeStep(); if(state.over) return; }
-    while(state.ghostAcc>=330) {
-      state.ghostAcc-=330;
-      state.ghosts.forEach(moveGhost);
-      const caught = state.ghosts.some(g=>g.x===state.player.x && g.y===state.player.y);
-      if (caught) {
-        state.lives--;
-        beep(150,.2,'sawtooth');
-        if (state.lives<=0) finishGame('Caught in the maze', 'The sentinels got you. Final score: '+state.score+'.');
-        else {
-          state.player={x:1,y:1,dir:'right'};
-          state.ghosts.forEach((g,i)=>{g.x=i===2?1:18;g.y=i===0?1:11;});
-          setScore(state.score,' · LIVES '+state.lives);
+  function mazeDistancesFromTarget() {
+    const distances=new Map(),queue=[{x:state.player.x,y:state.player.y,dist:0}];
+    distances.set(state.player.x+','+state.player.y,0);
+    for(let head=0;head<queue.length;head++){
+      const node=queue[head];
+      for(const d of [{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]){
+        const x=node.x+d.x,y=node.y+d.y,key=x+','+y;
+        if(mazeOpen(x,y)&&!distances.has(key)){
+          distances.set(key,node.dist+1);queue.push({x,y,dist:node.dist+1});
         }
       }
+    }
+    return distances;
+  }
+  function moveGhost(ghost,distances) {
+    const options=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]
+      .filter(d=>mazeOpen(ghost.x+d.x,ghost.y+d.y));
+    if(!options.length)return;
+    options.sort((a,b)=>(distances.get((ghost.x+a.x)+','+(ghost.y+a.y))??999)-(distances.get((ghost.x+b.x)+','+(ghost.y+b.y))??999));
+    const best=distances.get((ghost.x+options[0].x)+','+(ghost.y+options[0].y))??999;
+    const candidates=options.filter(d=>(distances.get((ghost.x+d.x)+','+(ghost.y+d.y))??999)===best);
+    const chosen=candidates[Math.floor(Math.random()*candidates.length)]||options[0];
+    ghost.x+=chosen.x;ghost.y+=chosen.y;
+  }
+  function updateMaze(dt) {
+    state.mazeAcc+=dt;state.ghostAcc+=dt;
+    while(state.mazeAcc>=140){state.mazeAcc-=140;mazeStep();if(state.over)return;}
+    while(state.ghostAcc>=330){
+      state.ghostAcc-=330;
+      const distances=mazeDistancesFromTarget();
+      state.ghosts.forEach(g=>moveGhost(g,distances));
+      if(resolveMazeCollision()||state.over)return;
     }
   }
   function drawMaze() {
@@ -356,26 +375,40 @@
     setScore(0,' · CPU 0');
   }
   function updatePong(dt) {
-    const speed=430, limit=H-state.leftH;
-    if(keys.has('up'))state.leftY-=speed*dt;
-    if(keys.has('down'))state.leftY+=speed*dt;
-    state.leftY=Math.max(16,Math.min(limit-16,state.leftY));
+    const limit=H-state.leftH-12;
+    if(keys.has('up'))state.leftY-=430*dt;
+    if(keys.has('down'))state.leftY+=430*dt;
+    state.leftY=Math.max(12,Math.min(limit,state.leftY));
     const target=state.ball.y-state.rightH/2;
-    state.rightY += Math.sign(target-state.rightY)*Math.min(Math.abs(target-state.rightY),Math.max(190,Math.abs(state.ball.vy)*.72)*dt);
-    state.rightY=Math.max(16,Math.min(limit-16,state.rightY));
-    const b=state.ball;b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(b.y-b.r<12||b.y+b.r>H-12){b.vy*=-1;beep(270,.025);}
-    if(b.vx<0 && b.x-b.r<54 && b.x>34 && b.y>state.leftY && b.y<state.leftY+state.leftH){
-      b.x=57;b.vx=Math.abs(b.vx)*1.045;b.vy+=((b.y-(state.leftY+state.leftH/2))/54)*145;beep(420,.04);
+    const cpuSpeed=300;
+    state.rightY+=Math.sign(target-state.rightY)*Math.min(Math.abs(target-state.rightY),cpuSpeed*dt);
+    state.rightY=Math.max(12,Math.min(H-state.rightH-12,state.rightY));
+
+    const b=state.ball,oldX=b.x;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.y-b.r<12){b.y=12+b.r;b.vy=Math.abs(b.vy);beep(270,.025);}
+    else if(b.y+b.r>H-12){b.y=H-12-b.r;b.vy=-Math.abs(b.vy);beep(270,.025);}
+
+    const leftFace=53,rightFace=W-53;
+    if(b.vx<0&&oldX-b.r>=leftFace&&b.x-b.r<=leftFace&&b.y+b.r>=state.leftY&&b.y-b.r<=state.leftY+state.leftH){
+      b.x=leftFace+b.r;
+      const impact=Math.max(-1,Math.min(1,(b.y-(state.leftY+state.leftH/2))/(state.leftH/2)));
+      const speed=Math.min(660,Math.hypot(b.vx,b.vy)*1.045),angle=impact*1.02;
+      b.vx=Math.abs(Math.cos(angle)*speed);b.vy=Math.sin(angle)*speed;beep(420,.04);
     }
-    if(b.vx>0 && b.x+b.r>W-54 && b.x<W-34 && b.y>state.rightY && b.y<state.rightY+state.rightH){
-      b.x=W-57;b.vx=-Math.abs(b.vx)*1.035;b.vy+=((b.y-(state.rightY+state.rightH/2))/54)*145;beep(420,.04);
+    if(b.vx>0&&oldX+b.r<=rightFace&&b.x+b.r>=rightFace&&b.y+b.r>=state.rightY&&b.y-b.r<=state.rightY+state.rightH){
+      b.x=rightFace-b.r;
+      const impact=Math.max(-1,Math.min(1,(b.y-(state.rightY+state.rightH/2))/(state.rightH/2)));
+      const speed=Math.min(660,Math.hypot(b.vx,b.vy)*1.035),angle=impact*1.02;
+      b.vx=-Math.abs(Math.cos(angle)*speed);b.vy=Math.sin(angle)*speed;beep(420,.04);
     }
-    if(b.x<0){state.p2++;setScore(state.p1,' · CPU '+state.p2);servePong(-1);}
-    if(b.x>W){state.p1++;setScore(state.p1,' · CPU '+state.p2);servePong(1);}
-    if(state.p1>=7||state.p2>=7)finishGame(state.p1>state.p2?'You win!':'CPU wins', 'Final score: '+state.p1+' — '+state.p2+'.');
+    if(b.x+b.r<0){state.p2++;setScore(state.p1,' · CPU '+state.p2);servePong(-1);}
+    else if(b.x-b.r>W){state.p1++;setScore(state.p1,' · CPU '+state.p2);servePong(1);}
+    if(state.p1>=7||state.p2>=7)finishGame(state.p1>state.p2?'You win!':'CPU wins','Final score: '+state.p1+' — '+state.p2+'.');
   }
-  function servePong(direction) { state.ball={x:W/2,y:H/2,vx:direction*380,vy:(Math.random()-.5)*340,r:9}; }
+  function servePong(direction) {
+    state.ball={x:W/2,y:H/2,vx:direction*380,vy:(Math.random()-.5)*240,r:9};
+  }
   function drawPong() {
     clear('#07101c');
     ctx.setLineDash([12,14]);ctx.strokeStyle='rgba(180,214,244,.3)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2,15);ctx.lineTo(W/2,H-15);ctx.stroke();ctx.setLineDash([]);
@@ -396,29 +429,49 @@
     spawnWave();state.wave=1;setScore(0,' · LIVES 3');
   }
   function updateSpace(dt) {
-    if(keys.has('left'))state.shipX-=440*dt;if(keys.has('right'))state.shipX+=440*dt;
+    if(keys.has('left'))state.shipX-=440*dt;
+    if(keys.has('right'))state.shipX+=440*dt;
     state.shipX=Math.max(35,Math.min(W-35,state.shipX));
     state.fireClock-=dt;
-    if(keys.has('fire')&&state.fireClock<=0){state.bullets.push({x:state.shipX,y:468,vy:-560});state.fireClock=.23;beep(640,.025,'square');}
-    state.bullets.forEach(b=>b.y+=b.vy*dt);state.bullets=state.bullets.filter(b=>b.y>30);
-    const pace=34+state.wave*8;
-    let edge=false;
-    state.enemies.forEach(e=>{if(!e.alive)return;e.x+=state.enemyDir*pace*dt;if(e.x>W-35||e.x<35)edge=true;});
-    if(edge){state.enemyDir*=-1;state.enemies.forEach(e=>{e.y+=14;});}
-    state.enemyFire-=dt;
-    if(state.enemyFire<=0&&state.enemies.some(e=>e.alive)){
-      const alive=state.enemies.filter(e=>e.alive), shooter=alive[Math.floor(Math.random()*alive.length)];
-      state.enemyShots.push({x:shooter.x,y:shooter.y+12,vy:260+state.wave*20});state.enemyFire=.85;
+    if(keys.has('fire')&&state.fireClock<=0){state.bullets.push({x:state.shipX,y:468,prevY:468,vy:-560});state.fireClock=.23;beep(640,.025,'square');}
+    state.bullets.forEach(b=>{b.prevY=b.y;b.y+=b.vy*dt;});
+    state.bullets=state.bullets.filter(b=>b.y>20);
+
+    const pace=34+state.wave*8,alive=state.enemies.filter(e=>e.alive);
+    if(alive.length){
+      const minX=Math.min(...alive.map(e=>e.x)),maxX=Math.max(...alive.map(e=>e.x));
+      const dx=state.enemyDir*pace*dt;
+      if(maxX+dx>W-42||minX+dx<42){
+        state.enemyDir*=-1;
+        state.enemies.forEach(e=>{if(e.alive)e.y+=14;});
+      }else state.enemies.forEach(e=>{if(e.alive)e.x+=dx;});
     }
-    state.enemyShots.forEach(b=>b.y+=b.vy*dt);state.enemyShots=state.enemyShots.filter(b=>b.y<H+20);
+
+    state.enemyFire-=dt;
+    if(state.enemyFire<=0&&alive.length){
+      const shooter=alive[Math.floor(Math.random()*alive.length)];
+      state.enemyShots.push({x:shooter.x,y:shooter.y+12,prevY:shooter.y+12,vy:260+state.wave*20});
+      state.enemyFire=.85;
+    }
+    state.enemyShots.forEach(b=>{b.prevY=b.y;b.y+=b.vy*dt;});
+    state.enemyShots=state.enemyShots.filter(b=>b.y<H+20);
+
     state.bullets.forEach(b=>{
-      const hit=state.enemies.find(e=>e.alive&&Math.abs(e.x-b.x)<20&&Math.abs(e.y-b.y)<17);
-      if(hit){hit.alive=false;b.y=-20;state.score+=10;setScore(state.score,' · WAVE '+state.wave);beep(230,.05,'triangle');}
+      const hit=state.enemies.find(e=>e.alive&&Math.abs(e.x-b.x)<20&&b.y-8<=e.y+12&&b.prevY+8>=e.y-12);
+      if(hit){hit.alive=false;b.y=-30;state.score+=10;setScore(state.score,' · WAVE '+state.wave);beep(230,.05,'triangle');}
     });
-    state.enemyShots.forEach(b=>{if(Math.abs(b.x-state.shipX)<24&&b.y>452&&b.y<500){b.y=H+30;state.lives--;setScore(state.score,' · LIVES '+state.lives);beep(120,.16,'sawtooth');}});
-    if(state.enemies.some(e=>e.alive&&e.y>440))finishGame('Defence breached', 'The formation reached your line. Final score: '+state.score+'.');
-    if(state.lives<=0)finishGame('Ship destroyed', 'You defended for '+state.wave+' wave(s). Final score: '+state.score+'.');
-    if(state.enemies.every(e=>!e.alive)){state.wave++;state.enemies=[];for(let row=0;row<4;row++)for(let col=0;col<9;col++)state.enemies.push({x:250+col*58,y:90+row*47,row,col,alive:true});state.enemyDir=state.wave%2?1:-1;state.enemyFire=.5;}
+    state.enemyShots.forEach(b=>{
+      const crossed=(b.prevY<=478&&b.y>=452)||(b.y>=452&&b.prevY<=500);
+      if(crossed&&Math.abs(b.x-state.shipX)<25){b.y=H+30;state.lives--;setScore(state.score,' · LIVES '+state.lives);beep(120,.16,'sawtooth');}
+    });
+    if(state.enemies.some(e=>e.alive&&e.y>440))finishGame('Defence breached','The formation reached your line. Final score: '+state.score+'.');
+    if(state.lives<=0)finishGame('Ship destroyed','You defended for '+state.wave+' wave(s). Final score: '+state.score+'.');
+    if(state.enemies.every(e=>!e.alive)){
+      state.wave++;
+      state.enemies=[];
+      for(let row=0;row<4;row++)for(let col=0;col<9;col++)state.enemies.push({x:250+col*58,y:90+row*47,row,col,alive:true});
+      state.enemyDir=state.wave%2?1:-1;state.enemyFire=.5;
+    }
   }
   function drawSpace() {
     clear('#050b19');
@@ -430,7 +483,7 @@
   }
 
   // ---------- Shadow Duel: original, lightweight fighting game ----------
-  function makeFighter(x,color,accent) { return {x,y:430,vy:0,hp:100,color,accent,action:'idle',actionTime:0,cooldown:0,blocking:false}; }
+  function makeFighter(x,color,accent) { return {x,y:430,vy:0,hp:100,color,accent,action:'idle',actionTime:0,cooldown:0,blocking:false,blockTimer:0,facing:x<480?1:-1}; }
   function initFighter() {
     state.player=makeFighter(245,'#45dff5','#d9fcff');state.cpu=makeFighter(715,'#b28bff','#f3dfff');
     state.playerFacing=1;state.cpuFacing=-1;state.roundTime=0;state.aiClock=1.1;state.score=0;
@@ -438,16 +491,17 @@
   }
   function fighterAttack(attacker,defender,type) {
     if(attacker.cooldown>0)return;
-    const range=type==='kick'?130:105;
-    attacker.action=type;attacker.actionTime=.28;attacker.cooldown=type==='kick'?.7:.48;
-    const dx=Math.abs(attacker.x-defender.x);
-    if(dx<range && Math.abs(attacker.y-defender.y)<80) {
-      const damage=defender.blocking? (type==='kick'?3:2) : (type==='kick'?13:8);
+    const range=type==='kick'?132:108;
+    attacker.action=type;attacker.actionTime=.28;attacker.cooldown=type==='kick'?.68:.46;
+    const dx=defender.x-attacker.x;
+    if(Math.abs(dx)<range&&dx*attacker.facing>0&&Math.abs(attacker.y-defender.y)<86){
+      const damage=defender.blocking?(type==='kick'?3:2):(type==='kick'?13:8);
       defender.hp=Math.max(0,defender.hp-damage);
       beep(defender.blocking?260:110,.08,defender.blocking?'triangle':'sawtooth');
-      state.score+=defender.blocking?1:damage;setScore(state.score,' · RIVAL '+Math.ceil(state.cpu.hp)+'%');
-      defender.x += attacker.x<defender.x?18:-18;
-    } else beep(340,.035);
+      state.score+=defender.blocking?1:damage;
+      setScore(state.score,' · RIVAL '+Math.ceil(state.cpu.hp)+'%');
+      defender.x=Math.max(75,Math.min(885,defender.x+(attacker.x<defender.x?20:-20)));
+    }else beep(340,.035);
   }
   function updateFighter(dt) {
     const p=state.player,c=state.cpu;
@@ -456,20 +510,34 @@
     if(p.actionTime===0&&p.action!=='idle')p.action='idle';
     if(c.actionTime===0&&c.action!=='idle')c.action='idle';
     p.blocking=keys.has('block');
-    if(keys.has('left'))p.x-=250*dt;if(keys.has('right'))p.x+=250*dt;
+    if(keys.has('left'))p.x-=250*dt;
+    if(keys.has('right'))p.x+=250*dt;
     p.x=Math.max(75,Math.min(885,p.x));
-    if((keys.has('up')||keys.has('jump'))&&p.y>=430){p.vy=-470;}
+    if((keys.has('up')||keys.has('jump'))&&p.y>=430)p.vy=-470;
+    const dx=c.x-p.x;
+    p.facing=dx>=0?1:-1;c.facing=-p.facing;
+    if(Math.abs(dx)<62)p.x=Math.max(75,Math.min(885,c.x-p.facing*62));
     if(keys.has('punch'))fighterAttack(p,c,'punch');
     if(keys.has('kick'))fighterAttack(p,c,'kick');
-    p.vy+=1100*dt;p.y+=p.vy*dt;if(p.y>430){p.y=430;p.vy=0;}
+    p.vy+=1100*dt;p.y+=p.vy*dt;
+    if(p.y>430){p.y=430;p.vy=0;}
+
     const distance=Math.abs(c.x-p.x);
     state.aiClock-=dt;
-    c.blocking=distance<110&&Math.random()<.012;
-    if(distance>102)c.x+=Math.sign(p.x-c.x)*Math.min(150*dt,distance-102);
-    if(state.aiClock<=0&&distance<145){fighterAttack(c,p,Math.random()<.5?'kick':'punch');state.aiClock=.65+Math.random()*.65;}
-    else if(state.aiClock<=0)state.aiClock=.2;
-    if(c.hp<=0)finishGame('Victory!', 'You won the duel. Final score: '+state.score+'.');
-    if(p.hp<=0)finishGame('Knockout', 'The rival took the round. Try a different combination of moves.');
+    c.blockTimer=Math.max(0,c.blockTimer-dt);
+    if(c.blockTimer<=0){
+      c.blocking=distance<145&&Math.random()<.34;
+      c.blockTimer=.42+Math.random()*.28;
+    }
+    if(distance>112)c.x+=Math.sign(p.x-c.x)*Math.min(150*dt,distance-112);
+    c.x=Math.max(75,Math.min(885,c.x));
+    c.facing=p.x>=c.x?1:-1;
+    if(state.aiClock<=0&&distance<155){
+      fighterAttack(c,p,Math.random()<.5?'kick':'punch');
+      state.aiClock=.62+Math.random()*.48;
+    }else if(state.aiClock<=0)state.aiClock=.18;
+    if(c.hp<=0)finishGame('Victory!','You won the duel. Final score: '+state.score+'.');
+    else if(p.hp<=0)finishGame('Knockout','The rival took the round. Try a different combination of moves.');
   }
   function drawFighterPerson(f,face,label) {
     const x=f.x,y=f.y-(f.y<430?8:0);
@@ -495,7 +563,7 @@
     rounded(70,55,340,17,8,'#392b53');rounded(70,55,340*state.player.hp/100,17,8,'#42e8ff');
     rounded(550,55,340,17,8,'#392b53');rounded(550+340*(1-state.cpu.hp/100),55,340*state.cpu.hp/100,17,8,'#ba8aff');
     text('PLAYER 1',70,42,12,'#a7eefa','left');text('RIVAL',890,42,12,'#d9c4ff','right');
-    drawFighterPerson(state.player,1,'YOU');drawFighterPerson(state.cpu,-1,'CPU');
+    drawFighterPerson(state.player,state.player.facing,'YOU');drawFighterPerson(state.cpu,state.cpu.facing,'CPU');
     text('SHADOW DUEL',W/2,510,15,'#a995cb');
   }
 
@@ -506,7 +574,10 @@
     state.snakeAcc=0;state.score=0;state.over=false;setScore(0,' · BEST '+(highScores.snake||0));
   }
   function spawnSnakeFood() {
-    let f;do{f={x:Math.floor(Math.random()*state.cols),y:Math.floor(Math.random()*state.rows)};}while(state.snake&&state.snake.some(p=>p.x===f.x&&p.y===f.y));return f;
+    const free=[];
+    for(let y=0;y<state.rows;y++)for(let x=0;x<state.cols;x++)
+      if(!state.snake.some(p=>p.x===x&&p.y===y))free.push({x,y});
+    return free.length?free[Math.floor(Math.random()*free.length)]:null;
   }
   function updateSnake(dt) {
     state.snakeAcc+=dt;
@@ -520,7 +591,11 @@
         finishGame('Snake crashed', 'Final score: '+state.score+'. Best: '+(highScores.snake||0)+'.');return;
       }
       state.snake.unshift(head);
-      if(eating){state.score+=10;setScore(state.score,' · BEST '+Math.max(highScores.snake||0,state.score));state.food=spawnSnakeFood();beep(720,.04,'square');}
+      if(eating){
+        state.score+=10;setScore(state.score,' · BEST '+Math.max(highScores.snake||0,state.score));
+        state.food=spawnSnakeFood();beep(720,.04,'square');
+        if(!state.food){finishGame('Grid completed!','You filled every square. Final score: '+state.score+'.');return;}
+      }
       else state.snake.pop();
     }
   }
