@@ -111,6 +111,9 @@ jobs:
         with:
           path: ./site
 
+      - name: Allow Pages artifact metadata to settle
+        run: sleep 8
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
