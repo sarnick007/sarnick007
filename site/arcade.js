@@ -269,7 +269,7 @@
         if (state.lives<=0) finishGame('Caught in the maze', 'The sentinels got you. Final score: '+state.score+'.');
         else {
           state.player={x:1,y:1,dir:'right'};
-          state.ghosts.forEach((g,i)=>{g.x=i===2?1:18;g.y=i===1?11:1;});
+          state.ghosts.forEach((g,i)=>{g.x=i===2?1:18;g.y=i===0?1:11;});
           setScore(state.score,' · LIVES '+state.lives);
         }
       }
