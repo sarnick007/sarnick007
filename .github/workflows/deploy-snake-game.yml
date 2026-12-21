@@ -28,6 +28,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
+      - name: Validate arcade JavaScript syntax
+        run: node --check site/arcade.js
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
