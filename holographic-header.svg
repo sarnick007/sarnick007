@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">Sarnick Patra — developer profile</title>
+  <desc id="desc">A dark, restrained technology banner with a softly glowing holographic sphere, orbital rings, fine grid lines, and the name Sarnick Patra.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080f20"/>
+      <stop offset=".55" stop-color="#0b1730"/>
+      <stop offset="1" stop-color="#11112a"/>
+    </linearGradient>
+    <radialGradient id="ambient" cx="78%" cy="48%" r="58%">
+      <stop offset="0" stop-color="#2563eb" stop-opacity=".24"/>
+      <stop offset=".55" stop-color="#6d28d9" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#080f20" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="35%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#b8f5ff" stop-opacity=".92"/>
+      <stop offset=".18" stop-color="#58d8f3" stop-opacity=".75"/>
+      <stop offset=".52" stop-color="#3979cf" stop-opacity=".46"/>
+      <stop offset=".82" stop-color="#6755bd" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#0c1835" stop-opacity=".1"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9df5ff" stop-opacity=".9"/>
+      <stop offset=".48" stop-color="#5da5f7" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#b49bff" stop-opacity=".82"/>
+    </linearGradient>
+    <linearGradient id="titleGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4fbff"/>
+      <stop offset=".72" stop-color="#d8eaff"/>
+      <stop offset="1" stop-color="#a9c9ff"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#9fc5ff" stroke-opacity=".055" stroke-width="1"/>
+    </pattern>
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="tinyGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="sphereClip"><circle cx="935" cy="150" r="77"/></clipPath>
+  </defs>
+
+  <style>
+    .orbit-a { animation: orbitA 18s linear infinite; transform-origin: 935px 150px; }
+    .orbit-b { animation: orbitB 24s linear infinite; transform-origin: 935px 150px; }
+    .float-core { animation: floatCore 6s ease-in-out infinite; transform-origin: 935px 150px; }
+    .spark { animation: twinkle 4.8s ease-in-out infinite; }
+    .spark.s2 { animation-delay: -1.7s; }
+    .spark.s3 { animation-delay: -3.1s; }
+    .scan { animation: scan 8s ease-in-out infinite; }
+    @keyframes orbitA { to { transform: rotate(360deg); } }
+    @keyframes orbitB { to { transform: rotate(-360deg); } }
+    @keyframes floatCore { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes twinkle { 0%,100% { opacity: .28; } 50% { opacity: .95; } }
+    @keyframes scan { 0%,100% { opacity: .08; } 50% { opacity: .24; } }
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-a,.orbit-b,.float-core,.spark,.scan { animation: none !important; }
+    }
+  </style>
+
+  <rect width="1200" height="300" rx="22" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="22" fill="url(#ambient)"/>
+  <rect width="1200" height="300" rx="22" fill="url(#grid)"/>
+  <path d="M0 242 C240 216 382 286 625 248 S1014 206 1200 238" fill="none" stroke="#5fb9ef" stroke-opacity=".10" stroke-width="1"/>
+  <path d="M0 252 C260 226 414 296 655 258 S1010 218 1200 248" fill="none" stroke="#a78bfa" stroke-opacity=".08" stroke-width="1"/>
+
+  <g opacity=".75">
+    <circle class="spark" cx="735" cy="58" r="1.8" fill="#a5edff"/>
+    <circle class="spark s2" cx="810" cy="238" r="1.5" fill="#a5edff"/>
+    <circle class="spark s3" cx="1085" cy="57" r="1.8" fill="#c4b5fd"/>
+    <circle class="spark s2" cx="1123" cy="214" r="1.4" fill="#8ddcff"/>
+    <circle class="spark" cx="660" cy="186" r="1.2" fill="#b9caff"/>
+    <circle class="spark s3" cx="1015" cy="262" r="1.5" fill="#a5edff"/>
+  </g>
+
+  <g transform="translate(74 0)">
+    <rect x="0" y="71" width="4" height="104" rx="2" fill="#57dff4"/>
+    <text x="28" y="105" fill="#8ddff3" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="13" letter-spacing="3.4">HELLO, WORLD — I'M</text>
+    <text x="25" y="166" fill="#eaf4ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="53" font-weight="750" letter-spacing="-1.8">SARNICK PATRA</text>
+    <rect x="28" y="190" width="280" height="1.5" rx="1" fill="url(#ring)" opacity=".72"/>
+    <text x="28" y="220" fill="#b8c9df" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" letter-spacing=".45">INFORMATION TECHNOLOGY  /  BUILDER  /  LEARNER</text>
+    <text x="28" y="251" fill="#7894b7" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" letter-spacing="2.3">BUILDING IDEAS INTO SOFTWARE</text>
+  </g>
+
+  <g class="float-core">
+    <circle cx="935" cy="150" r="93" fill="#4298ec" opacity=".11" filter="url(#softGlow)"/>
+    <circle cx="935" cy="150" r="77" fill="url(#core)" stroke="#8deaff" stroke-opacity=".46" stroke-width="1.2"/>
+    <g clip-path="url(#sphereClip)" opacity=".38">
+      <ellipse cx="935" cy="150" rx="65" ry="24" fill="none" stroke="#b7efff" stroke-width="1"/>
+      <ellipse cx="935" cy="150" rx="65" ry="44" fill="none" stroke="#95c9ff" stroke-width=".8"/>
+      <ellipse cx="935" cy="150" rx="40" ry="77" fill="none" stroke="#a7dcff" stroke-width=".8"/>
+      <ellipse cx="935" cy="150" rx="20" ry="77" fill="none" stroke="#a7dcff" stroke-width=".8"/>
+      <path d="M858 150H1012 M935 73V227" stroke="#d2f7ff" stroke-opacity=".55" stroke-width=".8"/>
+      <path class="scan" d="M860 122H1010V127H860Z" fill="#d9fbff"/>
+    </g>
+    <circle cx="935" cy="150" r="77" fill="none" stroke="#b8f4ff" stroke-opacity=".62" stroke-width="1.1" filter="url(#tinyGlow)"/>
+
+    <g class="orbit-a" fill="none" stroke="url(#ring)" stroke-width="1.4">
+      <ellipse cx="935" cy="150" rx="122" ry="39" transform="rotate(-23 935 150)" opacity=".8"/>
+      <path d="M815 100 C855 72 963 67 1046 112" stroke-opacity=".32"/>
+      <circle cx="1046" cy="112" r="3.4" fill="#8deaff" stroke="none" filter="url(#tinyGlow)"/>
+    </g>
+    <g class="orbit-b" fill="none" stroke="url(#ring)" stroke-width="1.2">
+      <ellipse cx="935" cy="150" rx="111" ry="52" transform="rotate(57 935 150)" opacity=".62"/>
+      <circle cx="849" cy="203" r="2.7" fill="#c4b5fd" stroke="none" filter="url(#tinyGlow)"/>
+    </g>
+    <circle cx="935" cy="150" r="4" fill="#e0fbff" filter="url(#tinyGlow)"/>
+  </g>
+
+  <g opacity=".7" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="9" letter-spacing="1.6">
+    <text x="1080" y="144" fill="#83dff2">01 / CREATE</text>
+    <text x="1080" y="160" fill="#8c9fbd">02 / ITERATE</text>
+    <text x="1080" y="176" fill="#ad9bea">03 / CONTRIBUTE</text>
+  </g>
+  <path d="M1135 0H1178Q1198 0 1198 20V280Q1198 298 1180 298H1128" fill="none" stroke="#87d9f2" stroke-opacity=".14"/>
+</svg>
