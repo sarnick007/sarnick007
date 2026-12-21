@@ -29,7 +29,12 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Validate arcade JavaScript syntax
-        run: node --check site/arcade.js
+        run: |
+          node --check site/arcade.js
+          node --check site/arcade-physics.js
+
+      - name: Test arcade physics edge cases
+        run: node --test site/tests/arcade-physics.test.cjs
 
       - name: Smoke-test chess rules engine
         run: |
