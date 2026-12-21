@@ -442,10 +442,11 @@
     state.enemyDir=1;state.enemyDrop=0;state.bullets=[];state.enemyShots=[];state.fireClock=0;state.wave++;
   }
   function initSpace() {
-    state.shipX=W/2;state.bullets=[];state.enemyShots=[];state.fireClock=0;state.enemyFire=0;state.score=0;state.lives=3;state.wave=0;
+    state.shipX=W/2;state.prevShipX=state.shipX;state.bullets=[];state.enemyShots=[];state.fireClock=0;state.enemyFire=0;state.score=0;state.lives=3;state.wave=0;
     spawnWave();state.wave=1;setScore(0,' · LIVES 3');
   }
   function updateSpace(dt) {
+    state.prevShipX=state.shipX;
     if(keys.has('left'))state.shipX-=440*dt;
     if(keys.has('right'))state.shipX+=440*dt;
     state.shipX=Math.max(35,Math.min(W-35,state.shipX));
@@ -478,8 +479,10 @@
       if(hit){hit.alive=false;b.y=-30;state.score+=10;setScore(state.score,' · WAVE '+state.wave);beep(230,.05,'triangle');}
     });
     state.enemyShots.forEach(b=>{
-      const crossed=Physics.sweptVerticalOverlap(b.prevY,b.y,458,500,5);
-      if(crossed&&Math.abs(b.x-state.shipX)<25){b.y=H+30;state.lives--;setScore(state.score,' · LIVES '+state.lives);beep(120,.16,'sawtooth');}
+      const hit=Physics.segmentIntersectsAabb(
+        b.x-state.prevShipX,b.prevY,b.x-state.shipX,b.y,-25,458,25,500,5
+      );
+      if(hit){b.y=H+30;state.lives--;setScore(state.score,' · LIVES '+state.lives);beep(120,.16,'sawtooth');}
     });
     if(state.enemies.some(e=>e.alive&&e.y>440))finishGame('Defence breached','The formation reached your line. Final score: '+state.score+'.');
     if(state.lives<=0)finishGame('Ship destroyed','You defended for '+state.wave+' wave(s). Final score: '+state.score+'.');
