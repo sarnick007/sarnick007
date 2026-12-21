@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const Physics = window.ArcadePhysics;
+  if (!Physics) throw new Error('Arcade physics helpers did not load.');
 
   const canvas = document.getElementById('screen');
   const ctx = canvas.getContext('2d');
@@ -308,8 +310,8 @@
     if(!mazeDirections[name])return;
     if(current==='maze'&&state?.player){state.player.queuedDir=name;return;}
     if(current==='snake'&&state?.snake&&!state.nextDir){
-      const next=mazeDirections[name],base=state.dir;
-      if(!(next.x===-base.x&&next.y===-base.y))state.nextDir={x:next.x,y:next.y};
+      const next=Physics.nextGridDirection(state.dir,mazeDirections[name]);
+      if(next)state.nextDir=next;
     }
   }
   function resetMazeActors() {
@@ -343,18 +345,7 @@
     }
   }
   function mazeDistancesFromTarget() {
-    const distances=new Map(),queue=[{x:state.player.x,y:state.player.y,dist:0}];
-    distances.set(state.player.x+','+state.player.y,0);
-    for(let head=0;head<queue.length;head++){
-      const node=queue[head];
-      for(const d of [{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]){
-        const x=node.x+d.x,y=node.y+d.y,key=x+','+y;
-        if(mazeOpen(x,y)&&!distances.has(key)){
-          distances.set(key,node.dist+1);queue.push({x,y,dist:node.dist+1});
-        }
-      }
-    }
-    return distances;
+    return Physics.mazeDistances(mazeRows,state.player.x,state.player.y);
   }
   function moveGhost(ghost,distances) {
     const options=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]
@@ -424,18 +415,10 @@
     else if(b.y+b.r>H-12){b.y=H-12-b.r;b.vy=-Math.abs(b.vy);beep(270,.025);}
 
     const leftFace=53,rightFace=W-53;
-    if(b.vx<0&&oldX-b.r>=leftFace&&b.x-b.r<=leftFace&&b.y+b.r>=state.leftY&&b.y-b.r<=state.leftY+state.leftH){
-      b.x=leftFace+b.r;
-      const impact=Math.max(-1,Math.min(1,(b.y-(state.leftY+state.leftH/2))/(state.leftH/2)));
-      const speed=Math.min(660,Math.hypot(b.vx,b.vy)*1.045),angle=impact*1.02;
-      b.vx=Math.abs(Math.cos(angle)*speed);b.vy=Math.sin(angle)*speed;beep(420,.04);
-    }
-    if(b.vx>0&&oldX+b.r<=rightFace&&b.x+b.r>=rightFace&&b.y+b.r>=state.rightY&&b.y-b.r<=state.rightY+state.rightH){
-      b.x=rightFace-b.r;
-      const impact=Math.max(-1,Math.min(1,(b.y-(state.rightY+state.rightH/2))/(state.rightH/2)));
-      const speed=Math.min(660,Math.hypot(b.vx,b.vy)*1.035),angle=impact*1.02;
-      b.vx=-Math.abs(Math.cos(angle)*speed);b.vy=Math.sin(angle)*speed;beep(420,.04);
-    }
+    const leftBounce=Physics.pongPaddleBounce(b,oldX,state.leftY,state.leftH,leftFace,'left');
+    if(leftBounce){Object.assign(b,leftBounce);beep(420,.04);}
+    const rightBounce=Physics.pongPaddleBounce(b,oldX,state.rightY,state.rightH,rightFace,'right');
+    if(rightBounce){Object.assign(b,rightBounce);beep(420,.04);}
     if(b.x+b.r<0){state.p2++;setScore(state.p1,' · CPU '+state.p2);servePong(-1);}
     else if(b.x-b.r>W){state.p1++;setScore(state.p1,' · CPU '+state.p2);servePong(1);}
     if(state.p1>=7||state.p2>=7)finishGame(state.p1>state.p2?'You win!':'CPU wins','Final score: '+state.p1+' — '+state.p2+'.');
@@ -491,11 +474,11 @@
     state.enemyShots=state.enemyShots.filter(b=>b.y<H+20);
 
     state.bullets.forEach(b=>{
-      const hit=state.enemies.find(e=>e.alive&&Math.abs(e.x-b.x)<20&&b.y-8<=e.y+12&&b.prevY+8>=e.y-12);
+      const hit=state.enemies.find(e=>e.alive&&Math.abs(e.x-b.x)<20&&Physics.sweptVerticalOverlap(b.prevY,b.y,e.y-12,e.y+12,8));
       if(hit){hit.alive=false;b.y=-30;state.score+=10;setScore(state.score,' · WAVE '+state.wave);beep(230,.05,'triangle');}
     });
     state.enemyShots.forEach(b=>{
-      const crossed=(b.prevY<=478&&b.y>=452)||(b.y>=452&&b.prevY<=500);
+      const crossed=Physics.sweptVerticalOverlap(b.prevY,b.y,458,500,5);
       if(crossed&&Math.abs(b.x-state.shipX)<25){b.y=H+30;state.lives--;setScore(state.score,' · LIVES '+state.lives);beep(120,.16,'sawtooth');}
     });
     if(state.enemies.some(e=>e.alive&&e.y>440))finishGame('Defence breached','The formation reached your line. Final score: '+state.score+'.');
@@ -620,8 +603,7 @@
       if(state.nextDir){state.dir=state.nextDir;state.nextDir=null;}
       const head={x:state.snake[0].x+state.dir.x,y:state.snake[0].y+state.dir.y};
       const eating=head.x===state.food.x&&head.y===state.food.y;
-      const check=eating?state.snake:state.snake.slice(0,-1);
-      if(head.x<0||head.y<0||head.x>=state.cols||head.y>=state.rows||check.some(p=>p.x===head.x&&p.y===head.y)){
+      if(!Physics.snakeMoveIsSafe(head,state.snake,state.cols,state.rows,eating)){
         finishGame('Snake crashed', 'Final score: '+state.score+'. Best: '+(highScores.snake||0)+'.');return;
       }
       state.snake.unshift(head);
