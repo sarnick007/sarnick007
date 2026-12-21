@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sarnick007/sarnick007/main/arcade-intro.svg" width="100%" alt="Animated retro arcade banner saying I'm Sarnick" />
+  <a href="https://sarnick007.github.io/sarnick007/" title="Press Start — enter Sarnick's Arcade">
+    <img src="https://raw.githubusercontent.com/sarnick007/sarnick007/main/arcade-intro.svg" width="100%" alt="I'm Sarnick — animated arcade banner. Click to enter the arcade." />
+  </a>
 </p>
 
 <h1 align="center">Hi, I'm Sarnick 👋</h1>
@@ -87,15 +89,15 @@
 
 ---
 
-## 🎮 Take a break — play Snake
+## 🎮 Press Start — enter the arcade
 
 <p align="center">
   <a href="https://sarnick007.github.io/sarnick007/">
-    <img src="https://img.shields.io/badge/▶%20PLAY%20SNAKE-Launch%20the%20mini%20game-42e8ff?style=for-the-badge&labelColor=101827" alt="Play the Snake game" />
+    <img src="https://img.shields.io/badge/▶%20ENTER%20THE%20ARCADE-Play%205%20browser%20games-42e8ff?style=for-the-badge&labelColor=101827" alt="Enter Sarnick’s Arcade — five browser games" />
   </a>
 </p>
 
-<p align="center"><sub>Keyboard: arrow keys / WASD · Space: pause · Enter: restart · Mobile touch controls included.</sub></p>
+<p align="center"><sub>Choose from Maze Munch, Pong, Space Defender, Shadow Duel, and Snake Lab. Keyboard and mobile touch controls included.</sub></p>
 
 ---
 
