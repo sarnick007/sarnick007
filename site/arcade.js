@@ -753,6 +753,9 @@
       beep(result.captured?560:420,.055,result.captured?'triangle':'sine');renderChess();
       if(chessIsOver())return;
       if(chessMode==='local'){
+        // Keep the player whose turn it is at the bottom edge of the board.
+        chessFlipped=chessGame.turn()==='b';
+        renderChess();
         chessPassColor=chessGame.turn();
         document.getElementById('chess-pass-title').textContent=chessPassColor==='b'?'Pass to Player 2':'Pass to Player 1';
         document.getElementById('chess-pass-copy').textContent=(chessPassColor==='b'?'Black':'White')+' is up next. Pass the device, then press Ready.';
@@ -821,7 +824,9 @@
     else chessGame.undo();
     chessLastMove=null;const verbose=chessGame.history({verbose:true});
     if(verbose.length)chessLastMove={from:verbose[verbose.length-1].from,to:verbose[verbose.length-1].to};
-    chessSelected=null;chessGameOver.hidden=true;renderChess();
+    chessSelected=null;
+    chessFlipped=chessMode==='local'&&chessGame.turn()==='b';
+    chessGameOver.hidden=true;renderChess();
   }
   function restartChess() {
     if(!ChessEngine||!chessMode)return;
