@@ -17,7 +17,7 @@ test('Pong does not bounce from the back of a paddle or when vertically missed',
     null
   );
   assert.equal(
-    Physics.pongPaddleBounce({ x: 49, y: 120, vx: -400, vy: 0, r: 9 }, 200, 100, 53, 'left'),
+    Physics.pongPaddleBounce({ x: 49, y: 120, vx: -400, vy: 0, r: 9 }, 68, 200, 100, 53, 'left'),
     null
   );
 });
