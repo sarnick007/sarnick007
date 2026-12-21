@@ -62,8 +62,43 @@ jobs:
 
           const mate = new Chess();
           for (const san of ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#']) mate.move(san);
-          if (!mate.isCheckmate()) throw new Error('Checkmate detection failed');
-          console.log('Chess engine smoke tests passed: legal moves, castling, en passant, promotion, checkmate.');
+          if (!mate.isCheckmate() || !mate.isGameOver()) throw new Error('Checkmate / terminal detection failed');
+
+          const pinned = new Chess('4r1k1/8/8/8/8/8/4R3/4K3 w - - 0 1');
+          if (pinned.moves({ square: 'e2' }).includes('Rf2')) throw new Error('Pinned rook was allowed to expose its king');
+
+          const castleThroughCheck = new Chess('r3k2r/8/8/8/2b5/8/8/R3K2R w KQkq - 0 1');
+          if (castleThroughCheck.moves().includes('O-O')) throw new Error('Castling through an attacked square was allowed');
+
+          const stalemate = new Chess('7k/5K2/6Q1/8/8/8/8/8 b - - 0 1');
+          if (!stalemate.isStalemate() || !stalemate.isDraw()) throw new Error('Stalemate detection failed');
+
+          const insufficient = new Chess('4k3/8/8/8/8/8/8/4K3 w - - 0 1');
+          if (!insufficient.isInsufficientMaterial() || !insufficient.isDraw()) throw new Error('Insufficient-material draw detection failed');
+
+          const fiftyMove = new Chess('r3k3/8/8/8/8/8/8/R3K3 w - - 100 51');
+          if (!fiftyMove.isDraw()) throw new Error('50-move draw detection failed');
+
+          const repetition = new Chess();
+          for (const san of ['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8']) repetition.move(san);
+          if (!repetition.isThreefoldRepetition() || !repetition.isDraw()) throw new Error('Threefold-repetition draw detection failed');
+
+          const promotionMoves = promotion.moves({ square: 'a7', verbose: true });
+          if (!['q', 'r', 'b', 'n'].every(piece => promotionMoves.some(move => move.promotion === piece))) {
+            throw new Error('All four promotion choices were not generated');
+          }
+          promotion.move({ from: 'a7', to: 'a8', promotion: 'n' });
+          if (promotion.get('a8')?.type !== 'n') throw new Error('Knight underpromotion failed');
+
+          assertIllegalMove();
+          function assertIllegalMove() {
+            const illegal = new Chess();
+            let rejected = false;
+            try { illegal.move({ from: 'e2', to: 'e5' }); } catch (_) { rejected = true; }
+            if (!rejected) throw new Error('Illegal chess move was accepted');
+          }
+
+          console.log('Chess engine smoke tests passed: legal moves, pins, castling, en passant, all promotions, checkmate, stalemate, and draw rules.');
           NODE
 
       - name: Configure GitHub Pages
