@@ -673,6 +673,8 @@
   }
 
   async function startChess(mode) {
+    const requestId=++chessJob;
+    if(chessAiTimer)clearTimeout(chessAiTimer);
     chessMode=mode; chessModeScreen.hidden=true; chessGameScreen.hidden=false; chessGameOver.hidden=true;
     chessStatusEl.textContent='Loading chess rules…'; chessSideStatusEl.textContent='Preparing the board.';
     document.getElementById('chess-mode-label').textContent=mode==='cpu'?'VS COMPUTER · YOU ARE WHITE':'LOCAL PASS & PLAY · TWO PLAYERS';
@@ -683,10 +685,12 @@
       :'White moves first. After each move, pass the same device to the next player and press Ready.';
     try {
       await loadChessEngine();
+      if(requestId!==chessJob||!chessView.classList.contains('active'))return;
       chessGame=new ChessEngine(); chessSelected=null; chessPendingPromotion=null; chessLastMove=null;
       chessFlipped=false; chessThinking=false; chessPassColor=null;
-      if(chessAiTimer)clearTimeout(chessAiTimer); chessJob++; renderChess();
+      if(chessAiTimer)clearTimeout(chessAiTimer); renderChess();
     } catch(_) {
+      if(requestId!==chessJob||!chessView.classList.contains('active'))return;
       chessStatusEl.textContent='Chess engine unavailable';
       chessSideStatusEl.textContent='The chess rules module could not load. Check your connection and reload the arcade.';
       chessModeScreen.hidden=false; chessGameScreen.hidden=true;
