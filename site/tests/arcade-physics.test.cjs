@@ -23,7 +23,7 @@ test('Pong does not bounce from the back of a paddle or when vertically missed',
 });
 
 test('Pong supports both ends and caps rebound speed at extreme impact angles', () => {
-  const left = Physics.pongPaddleBounce({ x: 49, y: 205, vx: -1200, vy: 0, r: 9 }, 200, 100, 53, 'left');
+  const left = Physics.pongPaddleBounce({ x: 49, y: 205, vx: -1200, vy: 0, r: 9 }, 68, 200, 100, 53, 'left');
   assert.ok(left);
   assert.ok(left.vy < 0);
   assert.ok(Math.abs(Math.hypot(left.vx, left.vy) - 660) < 0.001);
