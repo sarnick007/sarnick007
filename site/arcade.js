@@ -162,6 +162,11 @@
       return;
     }
     if (!games[id]) return;
+    if (chessAiTimer) clearTimeout(chessAiTimer);
+    chessJob++;
+    chessThinking = false;
+    chessPassColor = null;
+    chessPassOverlay.hidden = true;
     chessView.classList.remove('active');
     current = id;
     keys.clear();
@@ -192,6 +197,11 @@
 
   function pauseGame() {
     if (!state) return;
+    if (state.over) {
+      setupGame();
+      beginGame();
+      return;
+    }
     if (running) {
       running = false;
       pauseButton.textContent = '▶ RESUME';
@@ -202,6 +212,7 @@
   }
 
   function finishGame(title, copy) {
+    if (state && state.over) return;
     running = false;
     state.over = true;
     pauseButton.textContent = '↻ PLAY AGAIN';
@@ -484,8 +495,14 @@
       );
       if(hit){b.y=H+30;state.lives--;setScore(state.score,' · LIVES '+state.lives);beep(120,.16,'sawtooth');}
     });
-    if(state.enemies.some(e=>e.alive&&e.y>440))finishGame('Defence breached','The formation reached your line. Final score: '+state.score+'.');
-    if(state.lives<=0)finishGame('Ship destroyed','You defended for '+state.wave+' wave(s). Final score: '+state.score+'.');
+    if(state.enemies.some(e=>e.alive&&e.y>440)){
+      finishGame('Defence breached','The formation reached your line. Final score: '+state.score+'.');
+      return;
+    }
+    if(state.lives<=0){
+      finishGame('Ship destroyed','You defended for '+state.wave+' wave(s). Final score: '+state.score+'.');
+      return;
+    }
     if(state.enemies.every(e=>!e.alive)){
       state.wave++;
       state.enemies=[];
