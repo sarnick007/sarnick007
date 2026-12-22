@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <g id="piece-base">
+      <path d="M18 85h64v7H18zM22 79h56v6H22zM27 73h46v6H27z"/>
+    </g>
+    <g id="pawn-shape">
+      <circle cx="50" cy="24" r="13"/>
+      <path d="M39 39h22l-2 13c0 7 6 12 12 18l3 7H26l3-7c6-6 12-11 12-18z"/>
+    </g>
+    <g id="rook-shape">
+      <path d="M25 18h12v10h8V18h10v10h8V18h12v18l-7 6v27l7 7H25l7-7V42l-7-6z"/>
+    </g>
+    <g id="knight-shape">
+      <path d="M25 79l6-13 2-13 8-8-7-8 2-13 12-8 13 5 12 12-3 9 8 8-3 11 8 14v5H20z"/>
+      <path d="M47 21l4 12 12-3-7-10z" opacity=".88"/>
+      <circle cx="55" cy="31" r="2.5" fill="currentColor" stroke="none"/>
+      <path d="M35 49l17 3 10 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="bishop-shape">
+      <path d="M50 10c12 8 17 18 12 29l-6 11 10 17 8 7H26l8-7 10-17-6-11C33 28 38 18 50 10z"/>
+      <path d="M44 20l12 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="queen-shape">
+      <path d="M25 34l8 6 8-13 9 12 9-12 8 13 8-6-6 35H31z"/>
+      <circle cx="25" cy="28" r="5"/><circle cx="41" cy="22" r="5"/><circle cx="50" cy="30" r="5"/><circle cx="59" cy="22" r="5"/><circle cx="75" cy="28" r="5"/>
+    </g>
+    <g id="king-shape">
+      <path d="M45 9h10v12h12v9H55v7h15l-5 14 8 16 6 8H21l6-8 8-16-5-14h15v-7H33v-9h12z"/>
+    </g>
+  </defs>
+
+  <symbol id="white-pawn" viewBox="0 0 100 100"><g fill="#fffdf5" stroke="#555e6c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><use href="#piece-base"/><use href="#pawn-shape"/></g></symbol>
+  <symbol id="white-rook" viewBox="0 0 100 100"><g fill="#fffdf5" stroke="#555e6c" stroke-width="3.2" stroke-linejoin="round"><use href="#piece-base"/><use href="#rook-shape"/></g></symbol>
+  <symbol id="white-knight" viewBox="0 0 100 100"><g fill="#fffdf5" stroke="#555e6c" stroke-width="3.2" stroke-linejoin="round"><use href="#piece-base"/><use href="#knight-shape"/></g></symbol>
+  <symbol id="white-bishop" viewBox="0 0 100 100"><g fill="#fffdf5" stroke="#555e6c" stroke-width="3.2" stroke-linejoin="round"><use href="#piece-base"/><use href="#bishop-shape"/></g></symbol>
+  <symbol id="white-queen" viewBox="0 0 100 100"><g fill="#fffdf5" stroke="#555e6c" stroke-width="3.2" stroke-linejoin="round"><use href="#piece-base"/><use href="#queen-shape"/></g></symbol>
+  <symbol id="white-king" viewBox="0 0 100 100"><g fill="#fffdf5" stroke="#555e6c" stroke-width="3.2" stroke-linejoin="round"><use href="#piece-base"/><use href="#king-shape"/></g></symbol>
+
+  <symbol id="black-pawn" viewBox="0 0 100 100"><g fill="#202a38" stroke="#cbd6e3" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><use href="#piece-base"/><use href="#pawn-shape"/></g></symbol>
+  <symbol id="black-rook" viewBox="0 0 100 100"><g fill="#202a38" stroke="#cbd6e3" stroke-width="2.8" stroke-linejoin="round"><use href="#piece-base"/><use href="#rook-shape"/></g></symbol>
+  <symbol id="black-knight" viewBox="0 0 100 100"><g fill="#202a38" stroke="#cbd6e3" stroke-width="2.8" stroke-linejoin="round"><use href="#piece-base"/><use href="#knight-shape"/></g></symbol>
+  <symbol id="black-bishop" viewBox="0 0 100 100"><g fill="#202a38" stroke="#cbd6e3" stroke-width="2.8" stroke-linejoin="round"><use href="#piece-base"/><use href="#bishop-shape"/></g></symbol>
+  <symbol id="black-queen" viewBox="0 0 100 100"><g fill="#202a38" stroke="#cbd6e3" stroke-width="2.8" stroke-linejoin="round"><use href="#piece-base"/><use href="#queen-shape"/></g></symbol>
+  <symbol id="black-king" viewBox="0 0 100 100"><g fill="#202a38" stroke="#cbd6e3" stroke-width="2.8" stroke-linejoin="round"><use href="#piece-base"/><use href="#king-shape"/></g></symbol>
+</svg>
