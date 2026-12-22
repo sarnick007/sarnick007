@@ -73,6 +73,10 @@
   let chessAiTimer = null;
   let chessJob = 0;
   let chessEngineReady = null;
+  let stockfishWorker = null, stockfishReadyPromise = null, stockfishReadyResolve = null, stockfishReadyReject = null;
+  let stockfishActiveSearch = null, stockfishQueue = Promise.resolve();
+  let chessResignation = null, chessReviewData = null, chessReviewRunId = 0, chessReviewCancelled = false;
+  let chessSoundOn = true, chessAudioContext = null, chessEvaluationCp = 0, chessEvaluationMate = null;
   function loadChessEngine() {
     if (!chessEngineReady) {
       chessEngineReady = (async () => {
@@ -661,13 +665,22 @@
 
 
   // ---------- Chess Arena ----------
-  const chessGlyph = {wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
-  const chessPieceValue = {p:100,n:315,b:330,r:500,q:900,k:20000};
+  const ChessReviewUtils = window.ChessReviewUtils;
+  const chessPieceNames = {p:'pawn',r:'rook',n:'knight',b:'bishop',q:'queen',k:'king'};
+  function makeChessPieceIcon(color,type,extraClass='') {
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
+    svg.classList.add('chess-piece-svg');if(extraClass)svg.classList.add(extraClass);
+    const use=document.createElementNS('http://www.w3.org/2000/svg','use');
+    use.setAttribute('href','chess-pieces.svg#'+(color==='w'?'white-':'black-')+(chessPieceNames[type]||'pawn'));
+    svg.appendChild(use);return svg;
+  }
 
   function showChessModeScreen() {
     chessModeScreen.hidden=false; chessGameScreen.hidden=true; chessPromotion.hidden=true;
     chessPassOverlay.hidden=true; chessGameOver.hidden=true; chessThinking=false;
-    chessSelected=null; chessPendingPromotion=null; chessMode=null;
+    document.getElementById('chess-review-screen').hidden=true;chessGameScreen.classList.remove('reviewing');
+    chessSelected=null;chessPendingPromotion=null;chessMode=null;chessResignation=null;chessReviewData=null;
     chessStatusEl.textContent='Choose your opponent';
     chessSideStatusEl.textContent='Select computer or local two-player mode.';
   }
@@ -691,7 +704,8 @@
       await loadChessEngine();
       if(requestId!==chessJob||!chessView.classList.contains('active'))return;
       chessGame=new ChessEngine(); chessSelected=null; chessPendingPromotion=null; chessLastMove=null;
-      chessFlipped=false; chessThinking=false; chessPassColor=null;
+      chessFlipped=false; chessThinking=false; chessPassColor=null;chessResignation=null;chessReviewData=null;
+      document.getElementById('chess-review-screen').hidden=true;chessGameScreen.classList.remove('reviewing');updateChessEvaluation(0,null);
       if(chessAiTimer)clearTimeout(chessAiTimer); renderChess();
     } catch(_) {
       if(requestId!==chessJob||!chessView.classList.contains('active'))return;
@@ -703,6 +717,7 @@
 
   function chessStatusText() {
     if(!chessGame)return 'Choose your opponent';
+    if(chessResignation)return (chessResignation.resigned==='w'?'White':'Black')+' resigned — '+(chessResignation.winner==='w'?'White':'Black')+' wins.';
     if(chessGame.isCheckmate())return 'Checkmate — '+(chessGame.turn()==='w'?'Black':'White')+' wins.';
     if(chessGame.isStalemate())return 'Draw — stalemate.';
     if(chessGame.isInsufficientMaterial())return 'Draw — insufficient material.';
@@ -710,7 +725,7 @@
     if(chessGame.isDraw())return 'Draw — no legal win available.';
     return (chessGame.turn()==='w'?'White':'Black')+' to move'+(chessGame.isCheck()?' · Check':'');
   }
-  function chessIsOver(){return !!chessGame&&chessGame.isGameOver();}
+  function chessIsOver(){return !!chessGame&&(!!chessResignation||chessGame.isGameOver());}
 
   function renderChessMoves() {
     const history=chessGame.history({verbose:true});
@@ -762,9 +777,8 @@
         return;
       }
       pieces.forEach(type=>{
-        const icon=document.createElement('span');
-        icon.className='captured-piece '+(playerColor==='w'?'captured-black':'captured-white');
-        icon.textContent=chessGlyph[(playerColor==='w'?'b':'w')+type]||'';
+        const icon=makeChessPieceIcon(playerColor==='w'?'b':'w',type,'captured-piece');
+        icon.classList.add(playerColor==='w'?'captured-black':'captured-white');
         icon.setAttribute('aria-label',(playerColor==='w'?'Black ':'White ')+type+' captured');
         tray.appendChild(icon);
       });
@@ -804,7 +818,8 @@
       if(piece&&piece.type==='k'&&piece.color===chessGame.turn()&&chessGame.isCheck())button.classList.add('check-square');
       if(df===0){const coord=document.createElement('span');coord.className='square-coord';coord.textContent=String(8-rank);button.appendChild(coord);}
       if(dr===7){const coord=document.createElement('span');coord.className='square-coord';coord.style.cssText='left:auto;top:auto;right:4px;bottom:2px';coord.textContent=String.fromCharCode(97+file);button.appendChild(coord);}
-      if(piece){const glyph=document.createElement('span');glyph.className='chess-piece '+(piece.color==='w'?'white-piece':'black-piece');glyph.textContent=chessGlyph[piece.color+piece.type];button.appendChild(glyph);}
+      if(chessLastMove?.capture&&square===chessLastMove.to)button.classList.add('capture-landing');
+      if(piece){const icon=makeChessPieceIcon(piece.color,piece.type,'chess-piece');icon.classList.add(piece.color==='w'?'white-piece':'black-piece');button.appendChild(icon);}
       button.draggable=!!piece&&piece.color===chessGame.turn()&&!chessIsOver()&&!chessThinking&&!chessPassColor&&!(chessMode==='cpu'&&chessGame.turn()==='b');
       button.addEventListener('click',()=>handleChessSquare(square));
       button.addEventListener('dragstart',event=>{
@@ -830,10 +845,12 @@
     renderChessPlayers();
     renderChessMoves();
     document.getElementById('chess-undo').disabled=!chessGame.history().length||chessThinking;
+    document.getElementById('chess-resign').disabled=chessIsOver()||chessThinking||!chessGame.history().length;
+    document.getElementById('chess-review-open').disabled=!chessGame.history().length;
     if(chessIsOver()){
-      chessGameOver.hidden=false;chessGameOverTitle.textContent=chessGame.isCheckmate()?'Checkmate!':'Game drawn';
-      chessGameOverCopy.textContent=status;
-    }else chessGameOver.hidden=true;
+      chessGameOver.hidden=false;chessGameOverTitle.textContent=chessResignation?'Game resigned':chessGame.isCheckmate()?'Checkmate!':'Game drawn';
+      chessGameOverCopy.textContent=status;document.getElementById('chess-review-result').hidden=!chessGame.history().length;
+    }else{chessGameOver.hidden=true;document.getElementById('chess-review-result').hidden=true;}
   }
 
   function requestChessMove(from,to) {
@@ -879,11 +896,9 @@
     try{
       const result=chessGame.move(move);
       if(!result)return;
-      chessLastMove={from:result.from,to:result.to};
-      chessSelected=null;
-      chessPendingPromotion=null;
-      chessPromotion.hidden=true;
-      beep(result.captured?560:420,.055,result.captured?'triangle':'sine');
+      chessLastMove={from:result.from,to:result.to,capture:!!result.captured||String(result.flags||'').includes('e')};
+      chessSelected=null;chessPendingPromotion=null;chessPromotion.hidden=true;
+      playChessSound(chessLastMove.capture?'capture':chessGame.isCheck()?'check':'move');
       if(chessIsOver()){
         renderChess();
         return;
@@ -963,8 +978,9 @@
     chessPassColor=null;chessPassOverlay.hidden=true;
     if(chessMode==='cpu'&&history.length>=2&&chessGame.turn()==='w'){chessGame.undo();chessGame.undo();}
     else chessGame.undo();
+    chessResignation=null;
     chessLastMove=null;const verbose=chessGame.history({verbose:true});
-    if(verbose.length)chessLastMove={from:verbose[verbose.length-1].from,to:verbose[verbose.length-1].to};
+    if(verbose.length){const last=verbose[verbose.length-1];chessLastMove={from:last.from,to:last.to,capture:!!last.captured||String(last.flags||'').includes('e')};}
     chessSelected=null;
     chessFlipped=chessMode==='local'&&chessGame.turn()==='b';
     chessGameOver.hidden=true;renderChess();
@@ -973,7 +989,8 @@
     if(!ChessEngine||!chessMode)return;
     if(chessAiTimer)clearTimeout(chessAiTimer);chessJob++;
     chessGame=new ChessEngine();chessSelected=null;chessPendingPromotion=null;chessLastMove=null;
-    chessThinking=false;chessPassColor=null;chessPassOverlay.hidden=true;chessPromotion.hidden=true;chessGameOver.hidden=true;
+    chessThinking=false;chessPassColor=null;chessResignation=null;chessPassOverlay.hidden=true;chessPromotion.hidden=true;chessGameOver.hidden=true;
+    document.getElementById('chess-review-screen').hidden=true;chessGameScreen.classList.remove('reviewing');chessReviewData=null;updateChessEvaluation(0,null);
     renderChess();
   }
 
