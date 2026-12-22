@@ -76,6 +76,84 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
 @media(max-width:740px){.chess-layout{grid-template-columns:1fr}.chess-board-column{max-width:590px}.chess-sidepanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.moves-card{grid-column:1/-1}.chess-moves{max-height:230px}}
 @media(max-width:520px){.chess-mode-screen{padding:18px}.chess-mode-options{grid-template-columns:1fr}.chess-mode-card{min-height:160px;padding:19px}.chess-statusbar{align-items:flex-start;flex-direction:column;padding:12px}.chess-status-actions{width:100%}.chess-status-actions button{flex:1;min-width:0}.chess-board-wrap{padding:6px;border-radius:11px}.chess-player-label{grid-template-columns:34px minmax(0,1fr) minmax(34px,auto) auto;gap:6px;min-height:55px;padding:7px}.chess-player-avatar{width:34px;height:34px;border-radius:10px}.chess-player-identity strong{font-size:11px}.chess-player-identity small{font-size:7px;letter-spacing:.04em}.chess-captured-group small{font-size:7px}.chess-captured-pieces{max-width:64px}.captured-piece{font-size:16px}.chess-player-turn{padding:5px 6px;font-size:7px}.square-coord{left:3px;top:2px}.chess-piece{font-size:clamp(25px,9vw,52px)}.chess-sidepanel{grid-template-columns:1fr}.moves-card{grid-column:auto}.chess-game-over{align-items:flex-start;flex-direction:column}.chess-game-over button{width:100%}}
 @media(prefers-reduced-motion:reduce){.chess-mode-card,.chess-player-label,.chess-square{transition:none}}
+
+/* Chess Arena: evaluation, engine, game review, sounds and SVG pieces */
+.chess-statusbar{align-items:flex-start}.chess-status-actions{justify-content:flex-end}
+.chess-danger{padding:9px 13px;border:1px solid rgba(255,104,123,.38);border-radius:10px;background:rgba(255,80,100,.12);color:#ff9eaa;font-size:11px;font-weight:900;letter-spacing:.06em}
+.chess-danger:hover{background:rgba(255,80,100,.22);border-color:rgba(255,104,123,.65)}
+.chess-status-actions button:disabled{opacity:.38;cursor:not-allowed}
+.chess-board-frame{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:stretch}
+.chess-evalbar{position:relative;overflow:hidden;border-radius:5px;background:#242a35;border:1px solid rgba(255,255,255,.1);min-height:0;box-shadow:inset 0 0 7px rgba(0,0,0,.25)}
+.chess-eval-black{position:absolute;inset:0;background:#242a35}
+.chess-eval-fill{position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(180deg,#fffefa,#deded7);transition:height .5s cubic-bezier(.2,.75,.2,1)}
+.chess-eval-number{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;min-width:25px;padding:3px 1px;border-radius:4px;background:rgba(8,13,26,.8);color:#fff;font:800 9px ui-monospace,monospace;text-align:center;white-space:nowrap}
+.chess-piece-svg{display:block;flex:none;width:82%;height:82%;overflow:visible;pointer-events:none}
+.chess-piece-svg.chess-piece{font-size:inherit;z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.22))}
+.chess-piece-svg.review-piece{width:84%;height:84%}
+.chess-piece-svg.captured-piece{width:19px;height:19px;margin-right:-1px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.chess-piece-svg.promotion-piece{width:76%;height:76%;margin:auto}
+.captured-black{color:#111}.captured-white{color:#fff}
+.chess-square.capture-landing:before{content:"";position:absolute;inset:4%;border:3px solid rgba(255,245,180,.9);border-radius:13%;z-index:3;pointer-events:none;animation:capture-burst .42s ease-out}
+@keyframes capture-burst{0%{opacity:1;transform:scale(.55)}100%{opacity:0;transform:scale(1.3)}}
+.promotion-options button{display:grid;place-items:center;padding:5px}
+.chess-engine-settings{display:flex;flex-direction:column;gap:6px;margin:4px 0 13px}
+.chess-engine-settings label,.review-actions label{color:#8da2c0;font:800 9px ui-monospace,monospace;letter-spacing:.12em}
+.chess-engine-settings select,.review-actions select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#111d32;color:var(--text);font:700 11px ui-sans-serif,system-ui}
+.chess-engine-settings small{color:#6f86a5;font-size:10px}
+.chess-pgn-import{margin-top:19px;padding:15px;border:1px solid var(--line);border-radius:12px;background:rgba(7,14,26,.65)}
+.chess-pgn-import summary{cursor:pointer;color:#a9dff5;font:800 10px ui-monospace,monospace;letter-spacing:.12em}
+.chess-pgn-import p{color:var(--muted);font-size:12px}
+.chess-pgn-import textarea{width:100%;resize:vertical;padding:11px;border:1px solid rgba(137,173,222,.23);border-radius:9px;background:#08111f;color:#e4efff;font:12px ui-monospace,monospace}
+.pgn-import-actions{display:flex;align-items:center;gap:10px;margin-top:9px}.pgn-import-actions span{color:#ff9ba5;font-size:11px}
+#chess-game-screen.reviewing>:not(#chess-review-screen){display:none!important}
+.chess-review-screen{padding:clamp(13px,2.5vw,24px);border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(17,29,50,.97),rgba(8,14,26,.98));box-shadow:0 24px 70px rgba(0,0,0,.23)}
+.chess-review-screen[hidden]{display:none!important}
+.review-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.review-topbar h3{font-size:24px;letter-spacing:-.04em;margin:2px 0}
+.review-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.review-actions select{width:auto;min-width:116px}
+.review-actions .primary,.review-actions .secondary{padding:9px 11px;font-size:10px}
+.review-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.review-stat{display:flex;flex-direction:column;gap:5px;padding:13px 15px;border:1px solid rgba(137,173,222,.16);border-radius:12px;background:rgba(255,255,255,.035)}
+.review-stat small{color:#859bb9;font:800 9px ui-monospace,monospace;letter-spacing:.1em}
+.review-stat strong{font-size:21px;color:#e9f5ff}
+.review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.85fr);gap:16px;align-items:start}
+.review-board-column{min-width:0;max-width:620px;width:100%;margin:0 auto}
+.review-board-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;color:#a3b8d4;font:800 9px ui-monospace,monospace;letter-spacing:.1em}
+.review-board-heading strong{color:#c6f7ff;font-size:13px;letter-spacing:0}
+.review-board-shell{padding:8px;border:1px solid rgba(142,175,217,.25);border-radius:12px;background:#101827;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.review-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;overflow:hidden;border-radius:5px}
+.review-square{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0}
+.review-square.light{background:#eeeed2}.review-square.dark{background:#779556}
+.review-coordinate{position:absolute;left:4px;top:2px;color:rgba(24,40,23,.7);font:800 clamp(7px,1vw,10px) ui-monospace,monospace;z-index:2}
+.review-square.dark .review-coordinate{color:rgba(255,255,255,.75)}
+.review-navigation{display:flex;justify-content:space-between;gap:9px;margin:10px 0}
+.review-navigation button{flex:1}.review-navigation button:disabled{opacity:.38;cursor:not-allowed}
+.review-feedback,.review-panel{padding:14px;border:1px solid rgba(137,173,222,.16);border-radius:12px;background:rgba(255,255,255,.035)}
+.review-feedback h4{margin:6px 0;font-size:16px}.review-feedback p{margin:6px 0 10px;color:#9fb1ca;font-size:12px;line-height:1.5}.review-feedback>strong{font-size:12px;color:#aef5ff}
+.review-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.review-panel .side-heading{margin-bottom:9px}
+.review-panel .side-heading span{color:#7186a5;font-size:9px}
+.review-graph{display:block;width:100%;height:150px;overflow:visible;background:linear-gradient(180deg,rgba(66,232,255,.025),rgba(176,140,255,.025));border-radius:8px}
+.review-gridline{stroke:rgba(137,173,222,.17);stroke-width:1;stroke-dasharray:4 5}
+.review-eval-line{fill:none;stroke:#70e7ff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.review-eval-dot{fill:#fff;stroke:#42e8ff;stroke-width:3}
+.review-graph-legend{display:flex;justify-content:space-between;color:#6f86a5;font:8px ui-monospace,monospace;margin-top:6px}
+.review-move-list{max-height:360px;overflow:auto;scrollbar-width:thin;scrollbar-color:#314763 transparent}
+.review-move-row{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5px;padding:4px;border-bottom:1px solid rgba(137,173,222,.08)}
+.review-move-number{color:#7186a5;font:10px ui-monospace,monospace}
+.review-move-button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:6px 7px;border:0;border-radius:6px;background:transparent;color:#dce9f9;font:11px ui-monospace,monospace}
+.review-move-button.active{background:rgba(66,232,255,.14);color:#c0f6ff}
+.review-move-button[data-quality="blunder"]{color:#ff8e9b}.review-move-button[data-quality="mistake"]{color:#ffb56f}.review-move-button[data-quality="inaccuracy"]{color:#f5dc79}.review-move-button[data-quality="best"]{color:#84edbd}
+.review-progress{margin-top:16px;padding:12px 14px;border:1px solid rgba(137,173,222,.13);border-radius:10px;background:rgba(4,10,20,.5)}
+.review-progress-track{height:5px;overflow:hidden;border-radius:9px;background:#263448}
+.review-progress-track span{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#42e8ff,#a78bfa);transition:width .2s}
+.review-progress p{margin:8px 0 0;color:#a1b4ce;font-size:11px}
+.review-disclaimer{color:#657b99;font-size:10px;line-height:1.5;margin:10px 0 0}
+@media(max-width:850px){.review-layout{grid-template-columns:1fr}.review-board-column{max-width:590px}.review-side{display:grid;grid-template-columns:1fr}.review-topbar{align-items:flex-start}.review-actions{justify-content:flex-start}}
+@media(max-width:580px){.chess-statusbar{align-items:flex-start}.chess-status-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.chess-status-actions button{min-width:0}.chess-board-frame{grid-template-columns:22px minmax(0,1fr);gap:5px}.chess-eval-number{font-size:8px;min-width:20px}.review-stats{grid-template-columns:1fr 1fr}.review-stat:last-child{grid-column:1/-1}.review-topbar{display:grid;grid-template-columns:1fr}.review-actions{display:grid;grid-template-columns:1fr 1fr}.review-actions label{grid-column:1/-1}.review-actions select{width:100%}.review-actions button{width:100%}.pgn-import-actions{align-items:flex-start;flex-direction:column}.chess-review-screen{padding:11px}}
+@media(prefers-reduced-motion:reduce){.chess-eval-fill,.review-progress-track span{transition:none}.chess-square.capture-landing:before{animation:none}}
+
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><span class="brand-mark">S</span> SARNICK'S ARCADE</div><a href="https://github.com/sarnick007">↖ BACK TO GITHUB PROFILE</a></header>
@@ -122,6 +200,12 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
       </button>
     </div>
     <p class="chess-note">Standard chess rules: legal moves, check, checkmate, castling, en passant, promotion and draws. Rules powered by <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noreferrer">chess.js</a>.</p>
+    <details class="chess-pgn-import">
+      <summary>IMPORT A GAME TO REVIEW · PGN</summary>
+      <p>Paste a PGN exported from Chess.com, Lichess or another chess program.</p>
+      <textarea id="chess-pgn-input" rows="4" placeholder='[Event "Casual Game"]&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
+      <div class="pgn-import-actions"><button class="secondary" id="chess-load-pgn">LOAD PGN & REVIEW</button><span id="chess-pgn-error" role="alert"></span></div>
+    </details>
   </div>
 
   <div id="chess-game-screen" class="chess-game-screen" hidden>
@@ -130,6 +214,9 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
       <div class="chess-status-actions">
         <button class="secondary" id="chess-undo" title="Take back the last move">↶ TAKEBACK</button>
         <button class="secondary" id="chess-flip" title="Flip board orientation">⇅ FLIP BOARD</button>
+        <button class="secondary" id="chess-sound" aria-pressed="true">♫ SOUND ON</button>
+        <button class="secondary" id="chess-export-pgn" title="Copy this game as PGN">⇧ COPY PGN</button>
+        <button class="chess-danger" id="chess-resign">RESIGN</button>
       </div>
     </div>
     <div class="chess-layout">
@@ -140,7 +227,12 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
           <span class="chess-captured-group"><small>CAPTURED</small><span class="chess-captured-pieces" id="chess-black-captures" aria-label="Pieces captured by Black"><span class="empty-captures">—</span></span></span>
           <span class="chess-player-turn" id="chess-black-turn" hidden>THINKING</span>
         </div>
-        <div class="chess-board-wrap">
+        <div class="chess-board-frame">
+          <div class="chess-evalbar" role="img" aria-label="Stockfish evaluation bar">
+            <div class="chess-eval-black"></div><div id="chess-eval-fill" class="chess-eval-fill"></div>
+            <span id="chess-eval-number" class="chess-eval-number">0.0</span>
+          </div>
+          <div class="chess-board-wrap">
           <div id="chess-board" class="chess-board" role="group" aria-label="Chess board"></div>
           <div id="chess-pass-overlay" class="chess-pass-overlay" hidden>
             <div class="pass-card">
@@ -163,6 +255,7 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
               <button class="secondary" id="chess-promotion-cancel">CANCEL</button>
             </div>
           </div>
+          </div>
         </div>
         <div class="chess-player-label" id="chess-white-player" data-player="w">
           <span class="chess-player-avatar" id="chess-white-avatar">YOU</span>
@@ -175,8 +268,18 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
         <div class="chess-panel-card">
           <div class="side-heading"><strong>POSITION</strong><span class="turn-state" id="chess-turn-state">LIVE</span></div>
           <p id="chess-side-status" aria-live="polite">White to move</p>
+          <div class="chess-engine-settings">
+            <label for="chess-engine-strength">COMPUTER STRENGTH</label>
+            <select id="chess-engine-strength">
+              <option value="11">Balanced · Depth 11</option>
+              <option value="13" selected>Strong · Depth 13</option>
+              <option value="15">Very strong · Depth 15</option>
+            </select>
+            <small>Stockfish 19 · Browser engine</small>
+          </div>
           <div class="chess-controls">
             <button class="primary" id="chess-restart">RESTART GAME</button>
+            <button class="secondary" id="chess-review-open" disabled>REVIEW GAME</button>
             <button class="secondary" id="chess-change-mode">CHANGE OPPONENT</button>
           </div>
         </div>
@@ -194,10 +297,65 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
     <div id="chess-game-over" class="chess-game-over" hidden>
       <strong id="chess-result-title">Game over</strong>
       <span id="chess-result-copy"></span>
+      <button class="secondary" id="chess-review-result" hidden>REVIEW GAME</button>
       <button class="primary" id="chess-play-again">PLAY AGAIN</button>
     </div>
+
+    <section id="chess-review-screen" class="chess-review-screen" hidden>
+      <div class="review-topbar">
+        <button class="back-btn" id="chess-review-back">← BACK TO GAME</button>
+        <div><span class="eyebrow">STOCKFISH 19 · LOCAL ANALYSIS</span><h3>Game Review</h3></div>
+        <div class="review-actions">
+          <label for="chess-review-depth">DEPTH</label>
+          <select id="chess-review-depth"><option value="9">Quick · 9</option><option value="11" selected>Standard · 11</option><option value="13">Deep · 13</option></select>
+          <button class="primary" id="chess-review-run">RUN FULL REVIEW</button>
+          <button class="secondary" id="chess-review-cancel" hidden>CANCEL</button>
+        </div>
+      </div>
+
+      <div class="review-stats">
+        <div class="review-stat"><small>WHITE ACCURACY*</small><strong id="chess-review-white-accuracy">—</strong></div>
+        <div class="review-stat"><small>BLACK ACCURACY*</small><strong id="chess-review-black-accuracy">—</strong></div>
+        <div class="review-stat"><small>KEY ERRORS</small><strong id="chess-review-errors">0 mistakes · 0 blunders</strong></div>
+      </div>
+
+      <div class="review-layout">
+        <div class="review-board-column">
+          <div class="review-board-heading"><span id="chess-review-ply">START POSITION</span><strong id="chess-review-current-eval">—</strong></div>
+          <div class="review-board-shell"><div id="chess-review-board" class="review-board" aria-label="Game review chess board"></div></div>
+          <div class="review-navigation">
+            <button class="secondary" id="chess-review-prev" disabled>← PREVIOUS</button>
+            <button class="secondary" id="chess-review-next" disabled>NEXT →</button>
+          </div>
+          <div class="review-feedback">
+            <span class="eyebrow">MOVE FEEDBACK</span>
+            <h4 id="chess-review-note-title">Review the opening position</h4>
+            <p id="chess-review-note-copy">Run a full Stockfish review to inspect every move.</p>
+            <strong id="chess-review-best">Best move: —</strong>
+          </div>
+        </div>
+
+        <aside class="review-side">
+          <div class="review-panel">
+            <div class="side-heading"><strong>GAME GRAPH</strong><span>WHITE ADVANTAGE</span></div>
+            <svg id="chess-review-graph" class="review-graph" viewBox="0 0 600 170" role="img" aria-label="Evaluation graph"></svg>
+            <div class="review-graph-legend"><span>Black better</span><span>Equal</span><span>White better</span></div>
+          </div>
+          <div class="review-panel">
+            <div class="side-heading"><strong>MOVE-BY-MOVE REVIEW</strong><span id="chess-move-count">0 PLIES</span></div>
+            <div id="chess-review-moves" class="review-move-list"><span class="empty-moves">Run an analysis to classify the moves.</span></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="review-progress">
+        <div class="review-progress-track"><span id="chess-review-progress-fill"></span></div>
+        <p id="chess-review-progress">Ready to analyse the game.</p>
+      </div>
+      <p class="review-disclaimer">*Accuracy is an educational estimate calculated from Stockfish centipawn loss. It is not Chess.com’s proprietary accuracy formula or a playing-strength rating.</p>
+    </section>
   </div>
 </section>
 </main>
 <footer class="footer"><span>INSERT COIN · STAY CURIOUS · KEEP BUILDING</span><a href="https://github.com/sarnick007/sarnick007">SARNICK007 / OPEN SOURCE PROFILE ↗</a></footer>
-</div><script src="arcade-physics.js"></script><script src="arcade.js"></script></body></html>
+</div><script src="arcade-physics.js"></script><script src="chess-review-utils.js"></script><script src="arcade.js"></script></body></html>
