@@ -36,6 +36,9 @@ jobs:
       - name: Test arcade physics edge cases
         run: node --test site/tests/arcade-physics.test.cjs
 
+      - name: Test chess review and evaluation utilities
+        run: node --test site/tests/chess-review-utils.test.cjs
+
       - name: Smoke-test chess rules engine
         run: |
           curl -fsSL https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm -o /tmp/chess-engine.mjs
