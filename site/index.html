@@ -19,58 +19,63 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
 @media(max-width:700px){.wrap{width:min(100% - 22px,600px);padding-top:18px}.game-grid{grid-template-columns:1fr}.game-card{min-height:165px}.section-head{align-items:start;flex-direction:column}.game-head{align-items:start}.control-area{align-items:flex-start;flex-direction:column}.touchpad,.action-pad{display:flex}.footer{flex-direction:column}.hero{padding-top:18px}.top{margin-bottom:12px}}
 
 #chess-view{display:none}#chess-view.active{display:block}
-.chess-mode-screen{padding:26px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(20,34,58,.92),rgba(12,19,34,.94))}
-.chess-mode-intro{text-align:center;margin:0 auto 23px;max-width:620px}
-.chess-mode-intro h3{font-size:clamp(24px,4vw,34px);margin:8px 0}.chess-mode-intro p,.chess-note{color:var(--muted);font-size:13px}
-.chess-mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:800px;margin:0 auto}
-.chess-mode-card{display:flex;flex-direction:column;align-items:flex-start;gap:11px;min-height:190px;padding:20px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035);color:var(--text);text-align:left}
-.chess-mode-card:hover{border-color:rgba(66,232,255,.55);background:rgba(66,232,255,.055)}
-.mode-icon{font-size:30px}.chess-mode-card strong{font-size:17px}.chess-mode-card small{color:var(--muted);font-size:12px;line-height:1.5}.mode-cta{margin-top:auto;color:var(--cyan);font:800 10px ui-monospace,monospace;letter-spacing:.12em}
-.chess-note{text-align:center;margin:18px 0 0}
+.chess-mode-screen{padding:clamp(20px,4vw,34px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(20,34,58,.96),rgba(8,15,29,.97));box-shadow:0 24px 70px rgba(0,0,0,.2)}
+.chess-mode-intro{text-align:center;margin:0 auto 26px;max-width:650px}
+.chess-mode-intro h3{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em;margin:8px 0}.chess-mode-intro p,.chess-note{color:var(--muted);font-size:13px;line-height:1.6}
+.chess-mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;max-width:850px;margin:0 auto}
+.chess-mode-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:194px;padding:23px;border:1px solid rgba(137,173,222,.2);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));color:var(--text);text-align:left;transition:transform .18s,border-color .18s,background .18s}
+.chess-mode-card:hover{transform:translateY(-3px);border-color:rgba(66,232,255,.55);background:linear-gradient(145deg,rgba(66,232,255,.09),rgba(255,255,255,.025))}
+.mode-icon{width:47px;height:47px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:rgba(66,232,255,.08);font-size:26px}
+.chess-mode-card strong{font-size:18px}.chess-mode-card small{color:var(--muted);font-size:12px;line-height:1.55;max-width:390px}.mode-cta{margin-top:auto;color:var(--cyan);font:800 10px ui-monospace,monospace;letter-spacing:.13em}
+.chess-note{text-align:center;margin:20px 0 0}
 .chess-game-screen[hidden],.chess-mode-screen[hidden],.chess-game-over[hidden],.chess-pass-overlay[hidden],.chess-promotion[hidden]{display:none!important}
-.chess-statusbar{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 17px;margin-bottom:14px;border:1px solid var(--line);border-radius:14px;background:rgba(16,26,45,.88)}
-.chess-turn{margin-top:4px;font-weight:800;font-size:18px}.chess-status-actions{display:flex;gap:8px}
-.chess-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
-.chess-board-column{min-width:0;max-width:690px;width:100%;margin:0 auto}
-.chess-player-label{display:flex;align-items:center;gap:9px;padding:10px 13px;color:#c3d0e2;font-size:12px;background:rgba(17,28,48,.88);border:1px solid var(--line);border-radius:11px}
-.player-clock{margin-left:auto;color:#788eae;font:10px ui-monospace,monospace;letter-spacing:.12em}
-.player-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.black-dot{background:#30394c;border:1px solid #8493aa}.white-dot{background:#eff3fa;border:1px solid #bac7d9}
-.chess-board-wrap{position:relative;padding:8px;border:1px solid rgba(142,175,217,.27);border-radius:13px;background:#101827;box-shadow:0 18px 45px rgba(0,0,0,.25)}
-.chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;border-radius:5px;aspect-ratio:1/1;user-select:none}
-.chess-square{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1/1;border:0;padding:0;color:#1b202a;line-height:1}
-.chess-square.light{background:#eadcc3}.chess-square.dark{background:#9a765b}
-.chess-square.selected{box-shadow:inset 0 0 0 4px #3acfe0;background-color:#c5e6d9}
-.chess-square.last-move{box-shadow:inset 0 0 0 999px rgba(250,219,86,.22)}
-.chess-square.legal-target:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:rgba(23,110,79,.58)}
-.chess-square.legal-capture:after{content:"";position:absolute;inset:4%;border:4px solid rgba(23,110,79,.6);border-radius:50%}
-.chess-square.check-square{box-shadow:inset 0 0 0 999px rgba(235,67,67,.38)}
-.chess-piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-size:clamp(27px,5.3vw,58px);z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
-.chess-piece.white-piece{color:#fffdf5;text-shadow:0 1px 2px #5a5045,0 0 1px #342b24}
-.chess-piece.black-piece{color:#171a22;text-shadow:0 1px 1px #eee4d3}
-.square-coord{position:absolute;left:4px;top:3px;font:700 clamp(8px,1.1vw,11px) ui-monospace,monospace;opacity:.6;z-index:2}
-.chess-square.light .square-coord{color:#725740}.chess-square.dark .square-coord{color:#f3e7d6}
-.chess-sidepanel{display:flex;flex-direction:column;gap:12px}
-.chess-panel-card{padding:15px;border:1px solid var(--line);border-radius:13px;background:rgba(16,26,45,.88)}
-.side-heading{display:flex;justify-content:space-between;align-items:center;color:#a7b9d2;font:800 10px ui-monospace,monospace;letter-spacing:.12em}
-.live-dot{width:7px;height:7px;border-radius:50%;background:#6bf0bd;box-shadow:0 0 10px #6bf0bd}
-.chess-panel-card>p{font-size:13px;color:#dce9f9;margin:13px 0}
-.chess-controls{display:flex;flex-direction:column;gap:8px}.chess-controls button{width:100%}
-.moves-card{min-height:245px}.chess-moves{max-height:270px;overflow:auto;margin-top:12px;font:12px ui-monospace,monospace;color:#c6d5e9}
-.move-row{display:grid;grid-template-columns:35px 1fr 1fr;gap:7px;padding:6px 5px;border-bottom:1px solid rgba(137,173,222,.09)}
-.move-number{color:#7186a5}.move-white,.move-black{color:#e5f1ff}
-.empty-moves{color:#7388a6}
-.chess-help p{color:var(--muted);font-size:11px;line-height:1.55;margin:9px 0 0}
-.chess-pass-overlay,.chess-promotion{position:absolute;inset:8px;z-index:8;display:grid;place-items:center;padding:16px;background:rgba(4,9,20,.82);backdrop-filter:blur(8px);border-radius:6px}
-.pass-card,.promotion-card{width:min(360px,100%);padding:22px;border:1px solid rgba(111,195,236,.36);border-radius:16px;background:#111d32;text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.35)}
-.pass-card h3{margin:7px 0;font-size:25px}.pass-card p,.promotion-card p{color:var(--muted);font-size:13px;margin:8px 0 17px}
+.chess-statusbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 17px;margin-bottom:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(110deg,rgba(18,30,51,.94),rgba(12,20,36,.94));box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.chess-status-copy{min-width:0}.chess-turn{margin-top:4px;font-weight:800;font-size:18px;letter-spacing:-.025em}.chess-status-actions{display:flex;gap:8px;flex-wrap:wrap}.chess-status-actions button{min-width:104px}
+.chess-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:17px;align-items:start;max-width:1080px;margin:0 auto}
+.chess-board-column{min-width:0;max-width:735px;width:100%;margin:0 auto}
+.chess-player-label{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(45px,auto) auto;align-items:center;gap:11px;min-height:62px;padding:9px 13px;color:#dce9f9;background:rgba(17,28,48,.9);border:1px solid rgba(137,173,222,.17);border-radius:13px;transition:border-color .16s,background .16s,box-shadow .16s}
+.chess-player-label.is-active{border-color:rgba(66,232,255,.57);background:linear-gradient(100deg,rgba(34,64,91,.96),rgba(17,32,52,.96));box-shadow:0 0 0 1px rgba(66,232,255,.08),0 8px 24px rgba(0,0,0,.13)}
+.chess-player-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,rgba(66,232,255,.18),rgba(176,140,255,.16));border:1px solid rgba(137,173,222,.22);color:#dffaff;font:900 10px ui-monospace,monospace;letter-spacing:.05em}
+.chess-player-identity{display:flex;flex-direction:column;min-width:0;line-height:1.3}.chess-player-identity strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chess-player-identity small{margin-top:4px;color:#8297b5;font:9px ui-monospace,monospace;letter-spacing:.09em}
+.chess-captured-group{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}.chess-captured-group small{color:#7286a4;font:8px ui-monospace,monospace;letter-spacing:.1em}.chess-captured-pieces{display:flex;align-items:center;gap:0;min-height:19px;max-width:126px;overflow:hidden;white-space:nowrap}.captured-piece{font:19px/1 "Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));margin-right:-1px}.captured-black{color:#171a22;text-shadow:0 1px 1px #eee8dc}.captured-white{color:#fffdf5;text-shadow:0 1px 2px #51483e}.empty-captures{color:#657894;font:12px ui-monospace,monospace}
+.chess-player-turn{padding:6px 8px;border:1px solid rgba(66,232,255,.24);border-radius:7px;background:rgba(66,232,255,.09);color:#aef5ff;font:800 8px ui-monospace,monospace;letter-spacing:.08em;white-space:nowrap}.chess-player-turn[hidden]{display:none!important}
+.chess-board-wrap{position:relative;padding:9px;margin:8px 0;border:1px solid rgba(142,175,217,.25);border-radius:15px;background:linear-gradient(145deg,#111b2d,#0c1423);box-shadow:0 18px 45px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035)}
+.chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;border-radius:6px;aspect-ratio:1/1;user-select:none;touch-action:manipulation;box-shadow:0 9px 26px rgba(0,0,0,.22)}
+.chess-square{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1/1;border:0;padding:0;color:#1b202a;line-height:1;transition:background-color .12s,box-shadow .12s}
+.chess-square.light{background:#eeeed2}.chess-square.dark{background:#779556}
+.chess-square.selected{box-shadow:inset 0 0 0 4px #42e8ff;background-color:#b4c65a}
+.chess-square.last-move:before{content:"";position:absolute;inset:0;background:rgba(246,226,86,.35);pointer-events:none;z-index:0}
+.chess-square.legal-target:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:rgba(19,75,48,.58);z-index:1;pointer-events:none}
+.chess-square.legal-capture:after{content:"";position:absolute;inset:4%;border:4px solid rgba(19,75,48,.62);border-radius:50%;z-index:1;pointer-events:none}
+.chess-square.check-square{box-shadow:inset 0 0 0 999px rgba(235,67,67,.42)}
+.chess-square:focus-visible{outline:3px solid var(--cyan);outline-offset:-4px;z-index:4}
+.chess-piece{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-size:clamp(27px,5.3vw,58px);line-height:1;z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.28));pointer-events:none}
+.chess-piece.white-piece{color:#fffdf5;text-shadow:0 1px 2px #51483e,0 0 1px #342b24}.chess-piece.black-piece{color:#171a22;text-shadow:0 1px 1px #eee8dc}
+.square-coord{position:absolute;left:5px;top:4px;font:800 clamp(8px,1.1vw,11px) ui-monospace,monospace;opacity:.68;z-index:3;pointer-events:none}
+.chess-square.light .square-coord{color:#536b3d}.chess-square.dark .square-coord{color:#f3f5df}
+.chess-sidepanel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.chess-panel-card{padding:16px;border:1px solid rgba(137,173,222,.18);border-radius:15px;background:linear-gradient(145deg,rgba(17,29,50,.96),rgba(12,20,36,.96));box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.side-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#a7b9d2;font:800 10px ui-monospace,monospace;letter-spacing:.12em}
+.turn-state{padding:4px 7px;border-radius:6px;background:rgba(107,240,189,.1);color:#80edc1;font-size:9px;letter-spacing:.08em}.turn-state.is-check{background:rgba(255,100,115,.13);color:#ff9ba5}
+.chess-panel-card>p{font-size:13px;line-height:1.55;color:#dce9f9;margin:13px 0 15px}
+.chess-controls{display:grid;grid-template-columns:1fr;gap:8px}.chess-controls button{width:100%;min-height:40px}.chess-controls .secondary{background:rgba(255,255,255,.035)}
+.moves-card{min-height:245px}.chess-moves{max-height:320px;overflow:auto;margin-top:12px;font:12px ui-monospace,monospace;color:#c6d5e9;scrollbar-color:#314763 transparent;scrollbar-width:thin}
+.move-row{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:5px;padding:6px 4px;border-bottom:1px solid rgba(137,173,222,.08);border-radius:5px}
+.move-number{color:#7186a5}.move-white,.move-black{padding:2px 5px;border-radius:4px;color:#e5f1ff}.move-white.latest-ply,.move-black.latest-ply{background:rgba(66,232,255,.13);color:#b8f7ff;font-weight:900}
+.empty-moves{color:#7388a6;font:11px ui-monospace,monospace}
+.chess-help p{color:var(--muted);font-size:11px;line-height:1.6;margin:9px 0 0}
+.chess-pass-overlay,.chess-promotion{position:absolute;inset:9px;z-index:8;display:grid;place-items:center;padding:16px;background:rgba(4,9,20,.84);backdrop-filter:blur(9px);border-radius:7px}
+.pass-card,.promotion-card{width:min(360px,100%);padding:23px;border:1px solid rgba(111,195,236,.36);border-radius:17px;background:linear-gradient(145deg,#182943,#101b30);text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.4)}
+.pass-card h3{margin:7px 0;font-size:25px}.pass-card p,.promotion-card p{color:var(--muted);font-size:13px;line-height:1.55;margin:8px 0 17px}
 .promotion-options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 15px}
-.promotion-options button{font:42px "Segoe UI Symbol","DejaVu Sans",serif;color:#182033;background:#e8d8bd;border:2px solid transparent;border-radius:10px;aspect-ratio:1}
-.promotion-options button:hover{border-color:#42e8ff}
-.chess-game-over{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(16,26,45,.9)}
-.chess-game-over strong{font-size:15px}.chess-game-over span{color:var(--muted);font-size:12px}
-@media(max-width:820px){.chess-layout{grid-template-columns:minmax(0,1fr) 235px}.chess-board-wrap{padding:5px}.chess-pass-overlay,.chess-promotion{inset:5px}}
-@media(max-width:650px){.chess-mode-screen{padding:17px}.chess-mode-options{grid-template-columns:1fr}.chess-mode-card{min-height:150px}.chess-statusbar{align-items:flex-start;flex-direction:column}.chess-status-actions{width:100%}.chess-status-actions button{flex:1}.chess-layout{grid-template-columns:1fr}.chess-board-column{max-width:560px}.chess-sidepanel{display:grid;grid-template-columns:1fr}.chess-board-wrap{padding:5px}.chess-game-over{align-items:flex-start;flex-direction:column}.chess-game-over button{width:100%}.square-coord{left:2px;top:1px}.chess-piece{font-size:clamp(25px,9vw,52px)}}
-
+.promotion-options button{font:42px "Segoe UI Symbol","DejaVu Sans",serif;color:#182033;background:#e8d8bd;border:2px solid transparent;border-radius:10px;aspect-ratio:1}.promotion-options button:hover{border-color:#42e8ff}
+.chess-game-over{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(16,26,45,.92)}
+.chess-game-over strong{font-size:15px}.chess-game-over span{color:var(--muted);font-size:12px}.chess-game-over button{min-height:39px}
+.chess-status-actions button:disabled,.chess-controls button:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:900px){.chess-layout{grid-template-columns:minmax(0,1fr) 275px;gap:12px}.chess-player-label{grid-template-columns:38px minmax(0,1fr) minmax(38px,auto) auto;gap:8px}.chess-captured-pieces{max-width:95px}}
+@media(max-width:740px){.chess-layout{grid-template-columns:1fr}.chess-board-column{max-width:590px}.chess-sidepanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.moves-card{grid-column:1/-1}.chess-moves{max-height:230px}}
+@media(max-width:520px){.chess-mode-screen{padding:18px}.chess-mode-options{grid-template-columns:1fr}.chess-mode-card{min-height:160px;padding:19px}.chess-statusbar{align-items:flex-start;flex-direction:column;padding:12px}.chess-status-actions{width:100%}.chess-status-actions button{flex:1;min-width:0}.chess-board-wrap{padding:6px;border-radius:11px}.chess-player-label{grid-template-columns:34px minmax(0,1fr) minmax(34px,auto) auto;gap:6px;min-height:55px;padding:7px}.chess-player-avatar{width:34px;height:34px;border-radius:10px}.chess-player-identity strong{font-size:11px}.chess-player-identity small{font-size:7px;letter-spacing:.04em}.chess-captured-group small{font-size:7px}.chess-captured-pieces{max-width:64px}.captured-piece{font-size:16px}.chess-player-turn{padding:5px 6px;font-size:7px}.square-coord{left:3px;top:2px}.chess-piece{font-size:clamp(25px,9vw,52px)}.chess-sidepanel{grid-template-columns:1fr}.moves-card{grid-column:auto}.chess-game-over{align-items:flex-start;flex-direction:column}.chess-game-over button{width:100%}}
+@media(prefers-reduced-motion:reduce){.chess-mode-card,.chess-player-label,.chess-square{transition:none}}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><span class="brand-mark">S</span> SARNICK'S ARCADE</div><a href="https://github.com/sarnick007">↖ BACK TO GITHUB PROFILE</a></header>
@@ -121,15 +126,20 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
 
   <div id="chess-game-screen" class="chess-game-screen" hidden>
     <div class="chess-statusbar">
-      <div><span class="eyebrow" id="chess-mode-label">VS COMPUTER</span><div class="chess-turn" id="chess-status">White to move</div></div>
+      <div class="chess-status-copy"><span class="eyebrow" id="chess-mode-label">VS COMPUTER</span><div class="chess-turn" id="chess-status" aria-live="polite">White to move</div></div>
       <div class="chess-status-actions">
-        <button class="secondary" id="chess-undo">↶ UNDO</button>
-        <button class="secondary" id="chess-flip">⇅ FLIP BOARD</button>
+        <button class="secondary" id="chess-undo" title="Take back the last move">↶ TAKEBACK</button>
+        <button class="secondary" id="chess-flip" title="Flip board orientation">⇅ FLIP BOARD</button>
       </div>
     </div>
     <div class="chess-layout">
       <div class="chess-board-column">
-        <div class="chess-player-label"><span class="player-dot black-dot"></span><span id="chess-black-label">Black · Computer</span><span class="player-clock">BLACK</span></div>
+        <div class="chess-player-label" id="chess-black-player" data-player="b">
+          <span class="chess-player-avatar" id="chess-black-avatar">CPU</span>
+          <span class="chess-player-identity"><strong id="chess-black-label">Black · Computer</strong><small id="chess-black-subtitle">CASUAL COMPUTER · BLACK</small></span>
+          <span class="chess-captured-group"><small>CAPTURED</small><span class="chess-captured-pieces" id="chess-black-captures" aria-label="Pieces captured by Black"><span class="empty-captures">—</span></span></span>
+          <span class="chess-player-turn" id="chess-black-turn" hidden>THINKING</span>
+        </div>
         <div class="chess-board-wrap">
           <div id="chess-board" class="chess-board" role="group" aria-label="Chess board"></div>
           <div id="chess-pass-overlay" class="chess-pass-overlay" hidden>
@@ -154,12 +164,17 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
             </div>
           </div>
         </div>
-        <div class="chess-player-label bottom-player"><span class="player-dot white-dot"></span><span id="chess-white-label">White · You</span><span class="player-clock">WHITE</span></div>
+        <div class="chess-player-label" id="chess-white-player" data-player="w">
+          <span class="chess-player-avatar" id="chess-white-avatar">YOU</span>
+          <span class="chess-player-identity"><strong id="chess-white-label">White · You</strong><small id="chess-white-subtitle">PLAYING WHITE</small></span>
+          <span class="chess-captured-group"><small>CAPTURED</small><span class="chess-captured-pieces" id="chess-white-captures" aria-label="Pieces captured by White"><span class="empty-captures">—</span></span></span>
+          <span class="chess-player-turn" id="chess-white-turn" hidden>TO MOVE</span>
+        </div>
       </div>
       <aside class="chess-sidepanel">
         <div class="chess-panel-card">
-          <div class="side-heading"><strong>GAME STATUS</strong><span class="live-dot"></span></div>
-          <p id="chess-side-status">White to move</p>
+          <div class="side-heading"><strong>POSITION</strong><span class="turn-state" id="chess-turn-state">LIVE</span></div>
+          <p id="chess-side-status" aria-live="polite">White to move</p>
           <div class="chess-controls">
             <button class="primary" id="chess-restart">RESTART GAME</button>
             <button class="secondary" id="chess-change-mode">CHANGE OPPONENT</button>
@@ -172,7 +187,7 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
         <div class="chess-panel-card chess-help">
           <strong>HOW TO PLAY</strong>
           <p id="chess-help-text">Select a piece, then choose a highlighted legal square.</p>
-          <p>Desktop: click or drag-select. Mobile: tap a piece, then its destination.</p>
+          <p>Desktop: click or drag a piece to its destination. Mobile: tap a piece, then tap its highlighted square.</p>
         </div>
       </aside>
     </div>
