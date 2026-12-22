@@ -8,30 +8,31 @@
 
 <p align="center">
   <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=19&pause=1000&color=42E8FF&center=true&vCenter=true&width=850&lines=Second-year+B.Tech+IT+student+at+NSEC;Open-source+contributor+%26+tech+community+builder;Exploring+Python%2C+AI%2FML%2C+backend+systems+%26+cybersecurity;Competitive+quizzer+%7C+Literature+%26+cinema+enthusiast" alt="Typing introduction" />
+    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=19&pause=1000&color=42E8FF&center=true&vCenter=true&width=850&lines=Second-year+B.Tech+IT+student+at+NSEC;Co-Community+Lead+at+CtrlZ+Community;Open-source+contributor+%26+tech+community+builder;Exploring+Python%2C+AI%2FML%2C+backend+systems+%26+cybersecurity;Competitive+quizzer+%7C+Literature+%26+cinema+enthusiast" alt="Typing introduction" />
   </a>
 </p>
 
 <p align="center">
   <img src="https://komarev.com/ghpvc/?username=sarnick007&label=PROFILE%20VIEWS&color=0ea5e9&style=for-the-badge" alt="Profile views" />
   <a href="https://github.com/sarnick007?tab=repositories"><img src="https://img.shields.io/badge/Explore-My%20Repositories-8b5cf6?style=for-the-badge&logo=github&logoColor=white" alt="Explore repositories" /></a>
-  <a href="mailto:patrasarnick@gmail.com"><img src="https://img.shields.io/badge/Contact-Email-0ea5e9?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
+  <a href="mailto:patrasarnick@gmail.com"><img src="https://img.shields.io/badge/Contact-Email-0ea5e9?style=for-the-badge&logo=gmail&logoColor=white" alt="Contact email" /></a>
 </p>
 
 ---
 
-## \`whoami\` — A little about me
+## `whoami` — A little about me
 
 - 🎓 Second-year **B.Tech Information Technology** student at **NSEC**.
 - 🛠️ Interested in building practical software, developer tools, AI-assisted workflows, and automation.
 - 🌱 Currently exploring **Data Structures & Algorithms, Python backend development, machine learning, and cybersecurity**.
-- 🤝 Active in tech communities and collaborative projects; I enjoy bringing people together to build and learn.
+- 🤝 **Co-Community Lead at [CtrlZ Community](https://www.linkedin.com/company/ctrlz-community/posts/)**, contributing to a collaborative tech community and its learning-focused initiatives.
 - 🧠 Outside tech: an enthusiastic reader of literature and science fiction, a cinema enthusiast, and a competitive quizzer.
 
 ## 🚀 Selected work
 
 | Project | What it does |
 |:--|:--|
+| [NeuraNauts POTD Leaderboard](https://github.com/sarnick007/NeuraNauts-leaderboard-by-CtrlZ) · [Live site](https://neuranauts-leaderboard-by-ctrlz.vercel.app/) | CtrlZ Community project: a responsive, auto-updating monthly Problem of the Day leaderboard for NeuraNauts, powered by published Google Sheets data. |
 | [Sentinel ID Console](https://github.com/sarnick007/sentinel-id-console) | AI-assisted fake identity and document screening concept focused on blockchain and cybersecurity. |
 | [Discord Bot](https://github.com/sarnick007/Discord-Bot) | A Python-based Discord bot project exploring automation and integrations. |
 | [HawkEye-git](https://github.com/shrguhaneogi-pixel/HawkEye-git) | Team project: explainable, confidence-aware GitHub issue triage with maintainer-approved automation. |
