@@ -152,7 +152,9 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
 .review-disclaimer{color:#657b99;font-size:10px;line-height:1.5;margin:10px 0 0}
 @media(max-width:850px){.review-layout{grid-template-columns:1fr}.review-board-column{max-width:590px}.review-side{display:grid;grid-template-columns:1fr}.review-topbar{align-items:flex-start}.review-actions{justify-content:flex-start}}
 @media(max-width:580px){.chess-statusbar{align-items:flex-start}.chess-status-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.chess-status-actions button{min-width:0}.chess-board-frame{grid-template-columns:22px minmax(0,1fr);gap:5px}.chess-eval-number{font-size:8px;min-width:20px}.review-stats{grid-template-columns:1fr 1fr}.review-stat:last-child{grid-column:1/-1}.review-topbar{display:grid;grid-template-columns:1fr}.review-actions{display:grid;grid-template-columns:1fr 1fr}.review-actions label{grid-column:1/-1}.review-actions select{width:100%}.review-actions button{width:100%}.pgn-import-actions{align-items:flex-start;flex-direction:column}.chess-review-screen{padding:11px}}
-@media(prefers-reduced-motion:reduce){.chess-eval-fill,.review-progress-track span{transition:none}.chess-square.capture-landing:before{animation:none}}
+.chess-square.last-move .chess-piece{animation:chess-piece-land .16s cubic-bezier(.2,.8,.25,1)}
+@keyframes chess-piece-land{0%{transform:translateY(-4px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.chess-eval-fill,.review-progress-track span{transition:none}.chess-square.capture-landing:before,.chess-square.last-move .chess-piece{animation:none}}
 
 </style></head>
 <body><div class="wrap">
@@ -165,7 +167,7 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
 <article class="game-card" style="--glow:#42e8ff"><div class="card-top"><div class="game-icon">🏓</div><div><h3>Pong</h3><div class="genre">CLASSIC · 1 PLAYER VS CPU</div></div></div><p>The original pick-up-and-play duel. Return the ball, outsmart the CPU, and reach seven points first.</p><div class="card-actions"><span class="keys">W / S OR TOUCH</span><button class="play-card" data-game="pong">PLAY NOW ↗</button></div></article>
 <article class="game-card" style="--glow:#9d8cff"><div class="card-top"><div class="game-icon">👾</div><div><h3>Space Defender</h3><div class="genre">ALIEN SHOOTER · SPACE-INVADERS-INSPIRED</div></div></div><p>Defend the grid from descending alien formations. Move, fire, survive the waves, and protect your ship.</p><div class="card-actions"><span class="keys">A / D + SPACE</span><button class="play-card" data-game="space">PLAY NOW ↗</button></div></article>
 <article class="game-card" style="--glow:#ff67c8"><div class="card-top"><div class="game-icon">🥊</div><div><h3>Shadow Duel</h3><div class="genre">MORTAL KOMBAT II-ERA FIGHTER · 1 VS CPU</div></div></div><p>A retro side-view fighting challenge. Mix punches, kicks, blocks, and jumps to empty your rival's health bar.</p><div class="card-actions"><span class="keys">A / D · J / K / L</span><button class="play-card" data-game="fighter">PLAY NOW ↗</button></div></article>
-<article class="game-card" style="--glow:#e6d2a8"><div class="card-top"><div class="game-icon">♟️</div><div><h3>Chess Arena</h3><div class="genre">CHESS · VS COMPUTER OR LOCAL 2-PLAYER</div></div></div><p>Play a full legal chess game against a casual computer opponent or challenge a friend on the same device with pass-and-play turns.</p><div class="card-actions"><span class="keys">MOUSE / TOUCH</span><button class="play-card" data-game="chess">PLAY NOW ↗</button></div></article>
+<article class="game-card" style="--glow:#e6d2a8"><div class="card-top"><div class="game-icon">♟️</div><div><h3>Chess Arena</h3><div class="genre">CHESS · VS COMPUTER OR LOCAL 2-PLAYER</div></div></div><p>Play against Stockfish 19 or challenge a friend on the same device. Analyse the full game, import PGNs and inspect move-by-move feedback.</p><div class="card-actions"><span class="keys">MOUSE / TOUCH</span><button class="play-card" data-game="chess">PLAY NOW ↗</button></div></article>
 <article class="game-card" style="--glow:#54f2ae"><div class="card-top"><div class="game-icon">🐍</div><div><h3>Snake Lab</h3><div class="genre">ARCADE CLASSIC · HIGH SCORE</div></div></div><p>Collect energy cells, grow longer, and avoid the walls and your own tail. Your best score stays on this device.</p><div class="card-actions"><span class="keys">ARROWS / WASD</span><button class="play-card" data-game="snake">PLAY NOW ↗</button></div></article>
 </div><p class="disclaimer">Original fan-made mini-games inspired by classic arcade genres. Not affiliated with or endorsed by the original game publishers.</p></section>
 <section id="game-view" aria-live="polite"><div class="game-head"><button class="back-btn" id="back-to-menu">← ALL GAMES</button><div class="game-title"><h2 id="active-title">Maze Munch</h2><span id="active-subtitle">ARCADE MODE</span></div><button class="secondary" id="restart-game">↻ RESTART</button></div>
@@ -190,7 +192,7 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
     <div class="chess-mode-options">
       <button class="chess-mode-card" id="chess-vs-cpu">
         <span class="mode-icon">🤖</span><strong>Play vs Computer</strong>
-        <small>You play White. The computer plays Black. A friendly casual challenge.</small>
+        <small>Stockfish 19 plays Black. Choose the engine strength and test your opening, tactics and endgame.</small>
         <span class="mode-cta">START MATCH ↗</span>
       </button>
       <button class="chess-mode-card" id="chess-local">
@@ -199,7 +201,7 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
         <span class="mode-cta">START LOCAL GAME ↗</span>
       </button>
     </div>
-    <p class="chess-note">Standard chess rules: legal moves, check, checkmate, castling, en passant, promotion and draws. Rules powered by <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noreferrer">chess.js</a>.</p>
+    <p class="chess-note">Standard chess rules: legal moves, check, checkmate, castling, en passant, promotion and draws. Stockfish analysis runs in your browser; engine license: GPL-3.0. Rules powered by <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noreferrer">chess.js</a>.</p>
     <details class="chess-pgn-import">
       <summary>IMPORT A GAME TO REVIEW · PGN</summary>
       <p>Paste a PGN exported from Chess.com, Lichess or another chess program.</p>
@@ -275,7 +277,7 @@ button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));mar
               <option value="13" selected>Strong · Depth 13</option>
               <option value="15">Very strong · Depth 15</option>
             </select>
-            <small>Stockfish 19 · Browser engine</small>
+            <small>Stockfish 19 lite · ~1.7 MB on first use</small>
           </div>
           <div class="chess-controls">
             <button class="primary" id="chess-restart">RESTART GAME</button>
