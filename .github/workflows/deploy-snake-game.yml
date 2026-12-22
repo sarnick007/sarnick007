@@ -39,6 +39,13 @@ jobs:
       - name: Test chess review and evaluation utilities
         run: node --test site/tests/chess-review-utils.test.cjs
 
+      - name: Verify Stockfish 19 browser engine assets
+        run: |
+          curl -fsSL --retry 3 https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.js -o /tmp/stockfish-19-lite-single.js
+          curl -fsSL --retry 3 https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.wasm -o /tmp/stockfish-19-lite-single.wasm
+          test -s /tmp/stockfish-19-lite-single.js
+          test -s /tmp/stockfish-19-lite-single.wasm
+
       - name: Smoke-test chess rules engine
         run: |
           curl -fsSL https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm -o /tmp/chess-engine.mjs
