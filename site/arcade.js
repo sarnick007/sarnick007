@@ -911,6 +911,7 @@
         document.getElementById('chess-pass-copy').textContent=(chessPassColor==='b'?'Black':'White')+' is up next. Pass the device, then press Ready.';
         chessPassOverlay.hidden=false;
         renderChess();
+        refreshChessEvaluation(chessGame.fen(),9);
       }else if(chessMode==='cpu'&&chessGame.turn()==='b'){
         chessThinking=true;
         renderChess();
@@ -918,6 +919,7 @@
         chessAiTimer=setTimeout(()=>computerChessMove(job),180);
       }else{
         renderChess();
+        refreshChessEvaluation(chessGame.fen(),9);
       }
     }catch(error){console.warn('Rejected chess move:',error);}
   }
@@ -1086,7 +1088,8 @@
   function undoChess() {
     if(!chessGame||chessThinking)return;
     const history=chessGame.history();if(!history.length)return;
-    chessPassColor=null;chessPassOverlay.hidden=true;
+    chessPassColor=null;chessPassOverlay.hidden=true;chessJob++;
+    if(stockfishWorker)stockfishWorker.postMessage('stop');
     if(chessMode==='cpu'&&history.length>=2&&chessGame.turn()==='w'){chessGame.undo();chessGame.undo();}
     else chessGame.undo();
     chessResignation=null;
@@ -1103,6 +1106,182 @@
     chessThinking=false;chessPassColor=null;chessResignation=null;chessPassOverlay.hidden=true;chessPromotion.hidden=true;chessGameOver.hidden=true;
     document.getElementById('chess-review-screen').hidden=true;chessGameScreen.classList.remove('reviewing');chessReviewData=null;updateChessEvaluation(0,null);
     renderChess();
+  }
+
+  function showChessReview() {
+    if(!chessGame||!chessGame.history().length)return;
+    const moves=chessGame.history({verbose:true}),replay=new ChessEngine(),fens=[replay.fen()];
+    for(const move of moves){
+      const applied=replay.move({from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})});
+      if(!applied)throw new Error('Could not replay this game for analysis.');
+      fens.push(replay.fen());
+    }
+    chessReviewData={pgn:chessGame.pgn(),moves,fens,positions:[],analysis:[],index:moves.length,depth:0,running:false,completed:false};
+    chessReviewCancelled=false;
+    chessGameScreen.classList.add('reviewing');
+    document.getElementById('chess-review-screen').hidden=false;
+    renderChessReview();
+  }
+
+  function renderChessReviewBoard() {
+    if(!chessReviewData)return;
+    const game=new ChessEngine(chessReviewData.fens[chessReviewData.index]);
+    const board=game.board(),host=document.getElementById('chess-review-board'),fragment=document.createDocumentFragment();
+    for(let rank=0;rank<8;rank++)for(let file=0;file<8;file++){
+      const square=document.createElement('div');
+      square.className='review-square '+((rank+file)%2===0?'light':'dark');
+      const coordinate=(file===0?String(8-rank):'')+(rank===7?String.fromCharCode(97+file):'');
+      if(coordinate){const label=document.createElement('span');label.className='review-coordinate';label.textContent=coordinate;square.appendChild(label);}
+      const piece=board[rank][file];if(piece)square.appendChild(makeChessPieceIcon(piece.color,piece.type,'review-piece'));
+      fragment.appendChild(square);
+    }
+    host.replaceChildren(fragment);
+  }
+
+  function renderChessReviewGraph() {
+    const svg=document.getElementById('chess-review-graph'),NS='http://www.w3.org/2000/svg';
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    [25,85,145].forEach(y=>{
+      const line=document.createElementNS(NS,'line');
+      line.setAttribute('x1','18');line.setAttribute('x2','582');line.setAttribute('y1',String(y));line.setAttribute('y2',String(y));
+      line.setAttribute('class','review-gridline');svg.appendChild(line);
+    });
+    const values=chessReviewData?.positions||[];
+    if(!values.length)return;
+    const points=values.map((position,index)=>{
+      const x=18+(values.length===1?0:index/(values.length-1))*564;
+      const cp=Math.max(-700,Math.min(700,position.scoreWhiteCp||0));
+      return [x,85-cp/700*60];
+    });
+    const path=document.createElementNS(NS,'polyline');
+    path.setAttribute('points',points.map(point=>point.join(',')).join(' '));
+    path.setAttribute('class','review-eval-line');svg.appendChild(path);
+    const current=points[Math.min(chessReviewData.index,points.length-1)];
+    if(current){const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',String(current[0]));dot.setAttribute('cy',String(current[1]));dot.setAttribute('r','5');dot.setAttribute('class','review-eval-dot');svg.appendChild(dot);}
+  }
+
+  function renderChessReviewMoves() {
+    const host=document.getElementById('chess-review-moves');host.replaceChildren();
+    if(!chessReviewData.moves.length){host.textContent='No moves to review.';return;}
+    for(let i=0;i<chessReviewData.moves.length;i+=2){
+      const row=document.createElement('div');row.className='review-move-row';
+      const number=document.createElement('span');number.className='review-move-number';number.textContent=(Math.floor(i/2)+1)+'.';row.appendChild(number);
+      for(let ply=i;ply<Math.min(i+2,chessReviewData.moves.length);ply++){
+        const move=chessReviewData.moves[ply],analysis=chessReviewData.analysis[ply],button=document.createElement('button');
+        button.type='button';button.className='review-move-button';
+        if(chessReviewData.index===ply+1)button.classList.add('active');
+        button.textContent=move.san+(analysis?' · '+analysis.classification:'');
+        if(analysis)button.dataset.quality=analysis.classification.toLowerCase();
+        button.addEventListener('click',()=>{chessReviewData.index=ply+1;renderChessReview();});
+        row.appendChild(button);
+      }
+      host.appendChild(row);
+    }
+  }
+
+  function renderChessReview() {
+    if(!chessReviewData)return;
+    renderChessReviewBoard();renderChessReviewGraph();renderChessReviewMoves();
+    const index=chessReviewData.index,move=chessReviewData.analysis[index-1],position=chessReviewData.positions[index];
+    document.getElementById('chess-review-current-eval').textContent=position?ChessReviewUtils.formatEvaluation(position.scoreWhiteCp,position.mateWhite):'—';
+    document.getElementById('chess-review-ply').textContent=index===0?'START POSITION':'AFTER '+chessReviewData.moves[index-1].color.toUpperCase()+' MOVE '+index;
+    document.getElementById('chess-review-note-title').textContent=move?move.classification+' · '+move.san:'Review the opening position';
+    document.getElementById('chess-review-note-copy').textContent=move
+      ?(move.bestSan?'Engine choice: '+move.bestSan+'. ':'')+'Estimated loss: '+Math.round(move.loss)+' cp. '+(move.classification==='Blunder'||move.classification==='Mistake'?'Compare the played move with the engine suggestion.':'Check the best line to understand the position.')
+      :'Run a full Stockfish review to evaluate every move and reveal stronger alternatives.';
+    document.getElementById('chess-review-best').textContent=move?.bestSan?'Best move: '+move.bestSan:'Best move: —';
+    document.getElementById('chess-review-prev').disabled=index<=0||chessReviewData.running;
+    document.getElementById('chess-review-next').disabled=index>=chessReviewData.moves.length||chessReviewData.running;
+    document.getElementById('chess-review-progress').textContent=chessReviewData.running
+      ?'Analysing '+chessReviewData.positions.length+' / '+chessReviewData.fens.length+' positions…'
+      :chessReviewData.completed?'Full game review completed.':chessReviewData.analysis.length?'Review partially analysed.':'Ready to analyse '+chessReviewData.moves.length+' half-moves.';
+    document.getElementById('chess-review-run').disabled=chessReviewData.running;
+    document.getElementById('chess-review-cancel').hidden=!chessReviewData.running;
+    const white=chessReviewData.analysis.filter(item=>item.color==='w');
+    const black=chessReviewData.analysis.filter(item=>item.color==='b');
+    const whiteAccuracy=ChessReviewUtils.accuracyFromLosses(white.map(item=>item.loss));
+    const blackAccuracy=ChessReviewUtils.accuracyFromLosses(black.map(item=>item.loss));
+    document.getElementById('chess-review-white-accuracy').textContent=whiteAccuracy===null?'—':whiteAccuracy+'%';
+    document.getElementById('chess-review-black-accuracy').textContent=blackAccuracy===null?'—':blackAccuracy+'%';
+    const mistakes=chessReviewData.analysis.filter(item=>item.classification==='Mistake').length;
+    const blunders=chessReviewData.analysis.filter(item=>item.classification==='Blunder').length;
+    document.getElementById('chess-review-errors').textContent=mistakes+' mistakes · '+blunders+' blunders';
+  }
+
+  async function runChessReview() {
+    if(!chessReviewData||chessReviewData.running)return;
+    const runId=++chessReviewRunId,review=chessReviewData,depth=Number(document.getElementById('chess-review-depth').value)||10;
+    review.depth=depth;review.running=true;review.completed=false;review.analysis=[];review.positions=[];
+    chessReviewCancelled=false;document.getElementById('chess-review-progress-fill').style.width='0%';
+    document.getElementById('chess-review-note-copy').textContent='Stockfish is evaluating every position. You can cancel at any time.';
+    renderChessReview();
+    try{
+      for(let index=0;index<review.fens.length;index++){
+        if(chessReviewCancelled||runId!==chessReviewRunId)break;
+        const result=await stockfishSearch(review.fens[index],depth);
+        if(chessReviewCancelled||runId!==chessReviewRunId)break;
+        review.positions.push(result);
+        if(index>0){
+          const move=review.moves[index-1],before=review.positions[index-1],after=result;
+          const loss=ChessReviewUtils.centipawnLoss(before.scoreWhiteCp,after.scoreWhiteCp,move.color);
+          let bestSan='';
+          const best=ChessReviewUtils.parseUci(before.bestmove);
+          if(best){try{bestSan=new ChessEngine(review.fens[index-1]).move(best)?.san||'';}catch(_){}}
+          review.analysis.push({color:move.color,san:move.san,loss,classification:ChessReviewUtils.classifyLoss(loss),bestSan,bestUci:before.bestmove,beforeCp:before.scoreWhiteCp,afterCp:after.scoreWhiteCp});
+        }
+        const percent=Math.round((index+1)/review.fens.length*100);
+        document.getElementById('chess-review-progress-fill').style.width=percent+'%';
+        document.getElementById('chess-review-progress').textContent='Analysing '+(index+1)+' / '+review.fens.length+' positions · depth '+depth;
+      }
+      review.completed=!chessReviewCancelled&&review.positions.length===review.fens.length;
+      document.getElementById('chess-review-note-copy').textContent=review.completed
+        ?'Review completed locally with Stockfish. Classifications and accuracy are educational estimates based on centipawn loss.'
+        :'Review stopped before every position was analysed. Run it again to complete the report.';
+    }catch(error){
+      console.error('Chess review failed:',error);
+      document.getElementById('chess-review-note-copy').textContent='Stockfish could not complete the review: '+error.message+'. Check your connection and try again.';
+    }finally{
+      if(runId===chessReviewRunId){review.running=false;renderChessReview();}
+    }
+  }
+
+  function cancelChessReview() {
+    if(!chessReviewData?.running)return;
+    chessReviewCancelled=true;
+    if(stockfishWorker)stockfishWorker.postMessage('stop');
+    document.getElementById('chess-review-progress').textContent='Cancelling after the current engine search…';
+  }
+
+  function exitChessReview() {
+    chessReviewCancelled=true;chessReviewRunId++;
+    if(chessReviewData)chessReviewData.running=false;
+    document.getElementById('chess-review-screen').hidden=true;
+    chessGameScreen.classList.remove('reviewing');renderChess();
+  }
+
+  function importChessPgn() {
+    const pgn=document.getElementById('chess-pgn-input').value.trim();
+    if(!pgn){document.getElementById('chess-pgn-error').textContent='Paste a PGN first.';return;}
+    try{
+      const candidate=new ChessEngine();candidate.loadPgn(pgn);
+      if(!candidate.history().length)throw new Error('The PGN does not contain any moves.');
+      chessGame=candidate;chessMode='review';chessResignation=null;chessSelected=null;chessPendingPromotion=null;chessLastMove=null;chessThinking=false;chessPassColor=null;
+      document.getElementById('chess-pgn-error').textContent='';
+      chessModeScreen.hidden=true;chessGameScreen.hidden=false;
+      document.getElementById('chess-mode-label').textContent='IMPORTED PGN · GAME REVIEW';
+      document.getElementById('chess-white-label').textContent='White · PGN';document.getElementById('chess-black-label').textContent='Black · PGN';
+      showChessReview();
+    }catch(error){document.getElementById('chess-pgn-error').textContent='Could not read this PGN: '+error.message;}
+  }
+
+  async function copyChessPgn() {
+    if(!chessGame)return;const pgn=chessGame.pgn();
+    try{await navigator.clipboard.writeText(pgn);document.getElementById('chess-side-status').textContent='PGN copied to clipboard.';}
+    catch(_){
+      const field=document.createElement('textarea');field.value=pgn;document.body.appendChild(field);field.select();
+      const ok=document.execCommand('copy');field.remove();
+      document.getElementById('chess-side-status').textContent=ok?'PGN copied to clipboard.':'Could not copy PGN on this browser.';
+    }
   }
 
   document.querySelectorAll('[data-game]').forEach(button=>button.addEventListener('click',()=>openGame(button.dataset.game)));
@@ -1159,12 +1338,30 @@
   document.getElementById('chess-play-again').addEventListener('click',restartChess);
   document.getElementById('chess-undo').addEventListener('click',undoChess);
   document.getElementById('chess-flip').addEventListener('click',()=>{chessFlipped=!chessFlipped;renderChess();});
+  document.getElementById('chess-resign').addEventListener('click',resignChess);
+  document.getElementById('chess-review-open').addEventListener('click',showChessReview);
+  document.getElementById('chess-review-result').addEventListener('click',showChessReview);
+  document.getElementById('chess-review-back').addEventListener('click',exitChessReview);
+  document.getElementById('chess-review-run').addEventListener('click',runChessReview);
+  document.getElementById('chess-review-cancel').addEventListener('click',cancelChessReview);
+  document.getElementById('chess-review-prev').addEventListener('click',()=>{if(chessReviewData){chessReviewData.index=Math.max(0,chessReviewData.index-1);renderChessReview();}});
+  document.getElementById('chess-review-next').addEventListener('click',()=>{if(chessReviewData){chessReviewData.index=Math.min(chessReviewData.moves.length,chessReviewData.index+1);renderChessReview();}});
+  document.getElementById('chess-sound').addEventListener('click',()=>{
+    chessSoundOn=!chessSoundOn;const button=document.getElementById('chess-sound');
+    button.textContent=chessSoundOn?'♫ SOUND ON':'♫ SOUND OFF';button.setAttribute('aria-pressed',String(chessSoundOn));
+    if(chessSoundOn)playChessSound('move');
+  });
+  document.getElementById('chess-export-pgn').addEventListener('click',copyChessPgn);
+  document.getElementById('chess-load-pgn').addEventListener('click',importChessPgn);
   document.getElementById('chess-pass-ready').addEventListener('click',()=>{chessPassColor=null;chessPassOverlay.hidden=true;renderChess();});
   document.getElementById('chess-promotion-cancel').addEventListener('click',()=>{chessPendingPromotion=null;chessPromotion.hidden=true;});
-  document.querySelectorAll('[data-promotion]').forEach(button=>button.addEventListener('click',()=>{
-    if(!chessPendingPromotion)return;
-    playChessMove({from:chessPendingPromotion.from,to:chessPendingPromotion.to,promotion:button.dataset.promotion});
-  }));
+  document.querySelectorAll('[data-promotion]').forEach(button=>{
+    button.replaceChildren(makeChessPieceIcon('w',button.dataset.promotion,'promotion-piece'));
+    button.addEventListener('click',()=>{
+      if(!chessPendingPromotion)return;
+      playChessMove({from:chessPendingPromotion.from,to:chessPendingPromotion.to,promotion:button.dataset.promotion});
+    });
+  });
 
   requestAnimationFrame(frame);
 })();
