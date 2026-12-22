@@ -98,7 +98,7 @@
   </a>
 </p>
 
-<p align="center"><sub>Choose from Maze Munch, Pong, Space Defender, Shadow Duel, Snake Lab, and Chess Arena (vs computer or local two-player). Keyboard and mobile touch controls included.</sub></p>
+<p align="center"><sub>Choose from Maze Munch, Pong, Space Defender, Shadow Duel, Snake Lab, and Chess Arena (Stockfish 19 vs computer or local two-player, with PGN import and full-game review). Keyboard and mobile touch controls included.</sub></p>
 
 ---
 
