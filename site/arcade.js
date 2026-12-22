@@ -928,50 +928,161 @@
     return request;
   }
 
-  function evaluateChessPosition(game,perspective) {
-    if(game.isCheckmate())return game.turn()===perspective?-100000:100000;
-    if(game.isDraw())return 0;
-    const board=game.board();let score=0;
-    for(let rank=0;rank<8;rank++)for(let file=0;file<8;file++){
-      const piece=board[rank][file];if(!piece)continue;
-      const sign=piece.color===perspective?1:-1;
-      const center=3.5-(Math.abs(3.5-file)+Math.abs(3.5-rank))/2;
-      let value=chessPieceValue[piece.type]||0;
-      if(piece.type==='n'||piece.type==='b')value+=center*7;
-      if(piece.type==='p')value+=(piece.color==='w'?6-rank:rank-1)*5+center*2;
-      score+=sign*value;
-    }
-    return score;
+  function ensureStockfish() {
+    if(stockfishReadyPromise)return stockfishReadyPromise;
+    stockfishReadyPromise=new Promise((resolve,reject)=>{
+      stockfishReadyResolve=resolve;stockfishReadyReject=reject;
+      const initTimeout=setTimeout(()=>reject(new Error('Stockfish initialization timed out.')),45000);
+      try{
+        stockfishWorker=new Worker('stockfish-loader.js');
+        stockfishWorker.onmessage=event=>{
+          const line=String(event.data||'').trim();
+          if(line==='uciok'){
+            stockfishWorker.postMessage('setoption name Hash value 32');
+            stockfishWorker.postMessage('isready');
+            return;
+          }
+          if(line==='readyok'){
+            clearTimeout(initTimeout);
+            if(stockfishReadyResolve){stockfishReadyResolve(true);stockfishReadyResolve=null;stockfishReadyReject=null;}
+            return;
+          }
+          if(line.startsWith('info ')&&stockfishActiveSearch){
+            const cp=/\\bscore cp (-?\\d+)/.exec(line);
+            const mate=/\\bscore mate (-?\\d+)/.exec(line);
+            const depth=/\\bdepth (\\d+)/.exec(line);
+            const pv=/\\bpv (.+)$/.exec(line);
+            if(cp){stockfishActiveSearch.scoreCp=Number(cp[1]);stockfishActiveSearch.mate=null;}
+            if(mate){stockfishActiveSearch.mate=Number(mate[1]);stockfishActiveSearch.scoreCp=Number(mate[1])>0?100000:-100000;}
+            if(depth)stockfishActiveSearch.depth=Number(depth[1]);
+            if(pv)stockfishActiveSearch.pv=pv[1].trim();
+            return;
+          }
+          if(line.startsWith('bestmove ')&&stockfishActiveSearch){
+            const active=stockfishActiveSearch;stockfishActiveSearch=null;clearTimeout(active.timeout);
+            const turn=active.fen.split(/\\s+/)[1]||'w';
+            active.resolve({
+              bestmove:line.split(/\\s+/)[1]||'0000',
+              scoreWhiteCp:ChessReviewUtils.whiteCentipawns(active.scoreCp||0,turn),
+              mateWhite:active.mate===null?null:(turn==='w'?active.mate:-active.mate),
+              depth:active.depth||0,pv:active.pv||''
+            });
+            return;
+          }
+          if(line.startsWith('error ')){
+            const error=new Error(line.slice(6));
+            if(stockfishReadyReject){clearTimeout(initTimeout);stockfishReadyReject(error);stockfishReadyResolve=null;stockfishReadyReject=null;}
+            if(stockfishActiveSearch){const active=stockfishActiveSearch;stockfishActiveSearch=null;clearTimeout(active.timeout);active.reject(error);}
+          }
+        };
+        stockfishWorker.onerror=event=>{
+          const error=new Error(event.message||'Stockfish worker could not load.');
+          if(stockfishReadyReject){clearTimeout(initTimeout);stockfishReadyReject(error);stockfishReadyResolve=null;stockfishReadyReject=null;}
+          if(stockfishActiveSearch){const active=stockfishActiveSearch;stockfishActiveSearch=null;clearTimeout(active.timeout);active.reject(error);}
+        };
+        stockfishWorker.postMessage('uci');
+      }catch(error){clearTimeout(initTimeout);reject(error);}
+    }).catch(error=>{stockfishReadyPromise=null;throw error;});
+    return stockfishReadyPromise;
   }
-  function chessMinimax(game,depth,alpha,beta,perspective) {
-    if(depth===0||game.isGameOver())return evaluateChessPosition(game,perspective);
-    const maximizing=game.turn()===perspective,moves=game.moves({verbose:true});
-    moves.sort((a,b)=>((b.captured?chessPieceValue[b.captured]||0:0)+(b.promotion?800:0))-((a.captured?chessPieceValue[a.captured]||0:0)+(a.promotion?800:0)));
-    let best=maximizing?-Infinity:Infinity;
-    for(const move of moves){
-      game.move(chessMoveRequest(move));
-      const value=chessMinimax(game,depth-1,alpha,beta,perspective);game.undo();
-      if(maximizing){best=Math.max(best,value);alpha=Math.max(alpha,best);}
-      else{best=Math.min(best,value);beta=Math.min(beta,best);}
-      if(beta<=alpha)break;
-    }
-    return best;
+
+  function stockfishSearch(fen,depth=12) {
+    const queued=stockfishQueue.then(async()=>{
+      await ensureStockfish();
+      return new Promise((resolve,reject)=>{
+        const active={
+          fen,resolve,reject,scoreCp:0,mate:null,depth:0,pv:'',
+          timeout:setTimeout(()=>{
+            if(stockfishActiveSearch===active){
+              stockfishWorker.postMessage('stop');stockfishActiveSearch=null;
+              reject(new Error('Stockfish search timed out.'));
+            }
+          },90000)
+        };
+        stockfishActiveSearch=active;
+        stockfishWorker.postMessage('position fen '+fen);
+        stockfishWorker.postMessage('go depth '+Math.max(6,Math.min(18,Number(depth)||12)));
+      });
+    });
+    stockfishQueue=queued.catch(()=>{});
+    return queued;
   }
-  function chooseComputerChessMove() {
-    const moves=chessGame.moves({verbose:true});if(!moves.length)return null;
-    let best=-Infinity,choices=[];
-    for(const move of moves){
-      chessGame.move(chessMoveRequest(move));
-      const score=chessMinimax(chessGame,2,-Infinity,Infinity,'b');chessGame.undo();
-      if(score>best){best=score;choices=[move];}else if(score===best)choices.push(move);
-    }
-    return choices[Math.floor(Math.random()*choices.length)]||moves[0];
+
+  function updateChessEvaluation(whiteCp=0,mate=null) {
+    chessEvaluationCp=Number(whiteCp)||0;chessEvaluationMate=mate;
+    const chance=ChessReviewUtils.whiteWinChance(chessEvaluationCp);
+    const fill=document.getElementById('chess-eval-fill'),label=document.getElementById('chess-eval-number');
+    if(fill)fill.style.height=Math.max(3,Math.min(97,chance))+'%';
+    if(label){label.textContent=ChessReviewUtils.formatEvaluation(chessEvaluationCp,mate);label.title='Stockfish evaluation from White’s perspective';}
+    const reviewEval=document.getElementById('chess-review-current-eval');
+    if(reviewEval)reviewEval.textContent=ChessReviewUtils.formatEvaluation(chessEvaluationCp,mate);
   }
-  function computerChessMove(job) {
+
+  async function refreshChessEvaluation(fen,depth=9) {
+    try{
+      const result=await stockfishSearch(fen,depth);
+      if(chessGame&&chessGame.fen()===fen&&!chessIsOver())updateChessEvaluation(result.scoreWhiteCp,result.mateWhite);
+    }catch(error){console.warn('Stockfish evaluation unavailable:',error);}
+  }
+
+  function getChessEngineDepth() {
+    const value=Number(document.getElementById('chess-engine-strength')?.value||13);
+    return Number.isFinite(value)?value:13;
+  }
+
+  async function computerChessMove(job) {
     if(job!==chessJob||chessMode!=='cpu'||!chessGame||chessGame.turn()!=='b'||chessIsOver())return;
-    const move=chooseComputerChessMove();chessThinking=false;
-    if(move)playChessMove(chessMoveRequest(move));else renderChess();
+    const fen=chessGame.fen();
+    try{
+      const analysis=await stockfishSearch(fen,getChessEngineDepth());
+      if(job!==chessJob||!chessGame||chessGame.fen()!==fen||chessIsOver())return;
+      chessThinking=false;updateChessEvaluation(analysis.scoreWhiteCp,analysis.mateWhite);
+      const move=ChessReviewUtils.parseUci(analysis.bestmove);
+      if(move)playChessMove(move);else renderChess();
+    }catch(error){
+      if(job!==chessJob||!chessGame||chessIsOver())return;
+      console.warn('Stockfish failed; using a legal fallback move:',error);
+      chessThinking=false;
+      const legal=chessGame.moves({verbose:true});
+      const fallback=legal.sort((a,b)=>(b.captured?1:0)-(a.captured?1:0))[0];
+      if(fallback)playChessMove(chessMoveRequest(fallback));
+      document.getElementById('chess-side-status').textContent='Stockfish could not load. A legal fallback move was played.';
+    }
   }
+
+  function playChessSound(kind='move') {
+    if(!chessSoundOn)return;
+    try{
+      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+      chessAudioContext=chessAudioContext||new Audio();
+      if(chessAudioContext.state==='suspended')chessAudioContext.resume();
+      const ctx=chessAudioContext,now=ctx.currentTime,duration=kind==='capture'?.105:kind==='check'?.13:.065;
+      const length=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+      for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+      const noise=ctx.createBufferSource();noise.buffer=buffer;
+      const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=kind==='capture'?1250:kind==='check'?1800:950;
+      const gain=ctx.createGain();gain.gain.setValueAtTime(kind==='capture'?.2:.13,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+      noise.connect(filter);filter.connect(gain);gain.connect(ctx.destination);noise.start(now);
+      if(kind==='capture'||kind==='check'){
+        const osc=ctx.createOscillator(),tone=ctx.createGain();osc.type='sine';
+        osc.frequency.setValueAtTime(kind==='check'?620:185,now);
+        osc.frequency.exponentialRampToValueAtTime(kind==='check'?840:95,now+.09);
+        tone.gain.setValueAtTime(kind==='check'?.045:.07,now);tone.gain.exponentialRampToValueAtTime(.001,now+.11);
+        osc.connect(tone);tone.connect(ctx.destination);osc.start(now);osc.stop(now+.12);
+      }
+    }catch(error){console.debug('Chess sound unavailable:',error);}
+  }
+
+  function resignChess() {
+    if(!chessGame||chessIsOver()||!chessGame.history().length||chessThinking)return;
+    if(!window.confirm('Resign this game? The current player will lose.'))return;
+    const resigned=chessGame.turn();chessResignation={resigned,winner:resigned==='w'?'b':'w'};
+    chessThinking=false;chessPassColor=null;chessJob++;
+    chessPassOverlay.hidden=true;chessPromotion.hidden=true;
+    if(stockfishWorker)stockfishWorker.postMessage('stop');
+    renderChess();
+  }
+
   function undoChess() {
     if(!chessGame||chessThinking)return;
     const history=chessGame.history();if(!history.length)return;
