@@ -2,7 +2,7 @@
    This is a small same-origin worker bootstrap so GitHub Pages can load the WASM files
    from the matching CDN directory without requiring COOP/COEP response headers. */
 "use strict";
-const ENGINE_BASE="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/";
+const ENGINE_BASE="https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/";
 self.Module=self.Module||{};
 self.Module.locateFile=function(path){return ENGINE_BASE+path;};
 try{
