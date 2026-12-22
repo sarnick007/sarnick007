@@ -41,8 +41,8 @@ jobs:
 
       - name: Verify Stockfish 19 browser engine assets
         run: |
-          curl -fsSL --retry 3 https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.js -o /tmp/stockfish-19-lite-single.js
-          curl -fsSL --retry 3 https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.wasm -o /tmp/stockfish-19-lite-single.wasm
+          curl -fsSL --retry 3 https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-lite-single.js -o /tmp/stockfish-19-lite-single.js
+          curl -fsSL --retry 3 https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-lite-single.wasm -o /tmp/stockfish-19-lite-single.wasm
           test -s /tmp/stockfish-19-lite-single.js
           test -s /tmp/stockfish-19-lite-single.wasm
 
