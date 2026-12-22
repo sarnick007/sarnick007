@@ -677,6 +677,8 @@
   }
 
   function showChessModeScreen() {
+    chessJob++;
+    if(stockfishWorker)stockfishWorker.postMessage('stop');
     chessModeScreen.hidden=false; chessGameScreen.hidden=true; chessPromotion.hidden=true;
     chessPassOverlay.hidden=true; chessGameOver.hidden=true; chessThinking=false;
     document.getElementById('chess-review-screen').hidden=true;chessGameScreen.classList.remove('reviewing');
@@ -1034,6 +1036,7 @@
 
   async function computerChessMove(job) {
     if(job!==chessJob||chessMode!=='cpu'||!chessGame||chessGame.turn()!=='b'||chessIsOver())return;
+    document.getElementById('chess-side-status').textContent='Stockfish 19 is calculating the move…';
     const fen=chessGame.fen();
     try{
       const analysis=await stockfishSearch(fen,getChessEngineDepth());
@@ -1197,6 +1200,7 @@
       :chessReviewData.completed?'Full game review completed.':chessReviewData.analysis.length?'Review partially analysed.':'Ready to analyse '+chessReviewData.moves.length+' half-moves.';
     document.getElementById('chess-review-run').disabled=chessReviewData.running;
     document.getElementById('chess-review-cancel').hidden=!chessReviewData.running;
+    document.getElementById('chess-review-ply-count').textContent=chessReviewData.moves.length+' PLIES';
     const white=chessReviewData.analysis.filter(item=>item.color==='w');
     const black=chessReviewData.analysis.filter(item=>item.color==='b');
     const whiteAccuracy=ChessReviewUtils.accuracyFromLosses(white.map(item=>item.loss));
