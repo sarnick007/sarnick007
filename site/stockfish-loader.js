@@ -1,4 +1,4 @@
-/* Stockfish.js 19.0.2 — GPL-3.0 engine loaded from the official npm distribution.
+/* Stockfish.js 19.0.2 — GPL-3.0 engine loaded from the official Stockfish.js GitHub release assets.
    This is a small same-origin worker bootstrap so GitHub Pages can load the WASM files
    from the matching CDN directory without requiring COOP/COEP response headers. */
 "use strict";
