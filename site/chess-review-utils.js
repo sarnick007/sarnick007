@@ -35,6 +35,29 @@
     const score=Math.max(-1200,Math.min(1200,Number(cp)||0));
     return 100/(1+Math.pow(10,-score/400));
   }
+  function parseStockfishInfo(line,turn="w"){
+    const text=String(line||"");
+    if(!/^info\s/.test(text))return null;
+    const multipvMatch=/\bmultipv\s+(\d+)/.exec(text);
+    const multipv=multipvMatch?Number(multipvMatch[1]):1;
+    if(multipv!==1)return null;
+    const scoreMatch=/\bscore\s+(cp|mate)\s+(-?\d+)/.exec(text);
+    if(!scoreMatch)return null;
+    const depthMatch=/\bdepth\s+(\d+)/.exec(text);
+    const pvMatch=/\bpv\s+(.+)$/.exec(text);
+    const boundMatch=/\b(lowerbound|upperbound)\b/.exec(text);
+    const scoreType=scoreMatch[1],score=Number(scoreMatch[2]);
+    const mateWhite=scoreType==="mate"?(turn==="w"?score:-score):null;
+    const scoreWhiteCp=scoreType==="cp"
+      ?whiteCentipawns(score,turn)
+      :(score>0?100000:score<0?-100000:0)*(turn==="w"?1:-1);
+    return {
+      depth:depthMatch?Number(depthMatch[1]):0,
+      multipv,bound:boundMatch?boundMatch[1]:null,
+      scoreType,score,scoreWhiteCp,mateWhite,
+      pv:pvMatch?pvMatch[1].trim():""
+    };
+  }
   function formatEvaluation(cp,mate){
     if(mate!==null&&mate!==undefined&&Number.isFinite(Number(mate))){
       const value=Number(mate);
@@ -43,5 +66,5 @@
     const value=(Number(cp)||0)/100;
     return (value>0?"+":"")+value.toFixed(1);
   }
-  return {parseUci,whiteCentipawns,centipawnLoss,classifyLoss,accuracyFromLosses,whiteWinChance,formatEvaluation};
+  return {parseUci,whiteCentipawns,centipawnLoss,classifyLoss,accuracyFromLosses,whiteWinChance,parseStockfishInfo,formatEvaluation};
 });
