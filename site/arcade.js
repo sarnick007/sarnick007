@@ -668,13 +668,16 @@
   const ChessReviewUtils = window.ChessReviewUtils;
   const chessPieceNames = {p:'pawn',r:'rook',n:'knight',b:'bishop',q:'queen',k:'king'};
   function makeChessPieceIcon(color,type,extraClass='') {
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
-    svg.classList.add('chess-piece-svg');if(extraClass)svg.classList.add(extraClass);
-    const use=document.createElementNS('http://www.w3.org/2000/svg','use');
-    use.setAttribute('href','chess-pieces.svg#'+(color==='w'?'white-':'black-')+(chessPieceNames[type]||'pawn'));
-    svg.appendChild(use);return svg;
+    const image=document.createElement('img');
+    image.src='pieces/'+color+type+'.svg';
+    image.alt='';
+    image.className='chess-piece chess-piece-image';
+    if(extraClass)image.classList.add(extraClass);
+    image.draggable=false;
+    image.loading='eager';
+    return image;
   }
+
 
   function showChessModeScreen() {
     chessJob++;
@@ -952,23 +955,28 @@
             return;
           }
           if(line.startsWith('info ')&&stockfishActiveSearch){
-            const cp=/\\bscore cp (-?\\d+)/.exec(line);
-            const mate=/\\bscore mate (-?\\d+)/.exec(line);
-            const depth=/\\bdepth (\\d+)/.exec(line);
-            const pv=/\\bpv (.+)$/.exec(line);
-            if(cp){stockfishActiveSearch.scoreCp=Number(cp[1]);stockfishActiveSearch.mate=null;}
-            if(mate){stockfishActiveSearch.mate=Number(mate[1]);stockfishActiveSearch.scoreCp=Number(mate[1])>0?100000:-100000;}
-            if(depth)stockfishActiveSearch.depth=Number(depth[1]);
-            if(pv)stockfishActiveSearch.pv=pv[1].trim();
+            const turn=stockfishActiveSearch.fen.split(/\s+/)[1]||'w';
+            const info=ChessReviewUtils.parseStockfishInfo(line,turn);
+            if(info&&!info.bound){
+              stockfishActiveSearch.scoreWhiteCp=info.scoreWhiteCp;
+              stockfishActiveSearch.mateWhite=info.mateWhite;
+              stockfishActiveSearch.depth=info.depth;
+              stockfishActiveSearch.pv=info.pv;
+              stockfishActiveSearch.hasScore=true;
+            }
             return;
           }
           if(line.startsWith('bestmove ')&&stockfishActiveSearch){
             const active=stockfishActiveSearch;stockfishActiveSearch=null;clearTimeout(active.timeout);
-            const turn=active.fen.split(/\\s+/)[1]||'w';
+            const bestmove=line.split(/\s+/)[1]||'0000';
+            if(!active.hasScore&&bestmove!=='(none)'&&bestmove!=='0000'){
+              active.reject(new Error('Stockfish returned a move without an evaluation score.'));
+              return;
+            }
             active.resolve({
-              bestmove:line.split(/\\s+/)[1]||'0000',
-              scoreWhiteCp:ChessReviewUtils.whiteCentipawns(active.scoreCp||0,turn),
-              mateWhite:active.mate===null?null:(turn==='w'?active.mate:-active.mate),
+              bestmove,
+              scoreWhiteCp:active.hasScore?active.scoreWhiteCp:0,
+              mateWhite:active.hasScore?active.mateWhite:null,
               depth:active.depth||0,pv:active.pv||''
             });
             return;
@@ -995,7 +1003,7 @@
       await ensureStockfish();
       return new Promise((resolve,reject)=>{
         const active={
-          fen,resolve,reject,scoreCp:0,mate:null,depth:0,pv:'',
+          fen,resolve,reject,scoreWhiteCp:0,mateWhite:null,depth:0,pv:'',hasScore:false,
           timeout:setTimeout(()=>{
             if(stockfishActiveSearch===active){
               stockfishWorker.postMessage('stop');stockfishActiveSearch=null;
@@ -1215,7 +1223,7 @@
   async function runChessReview() {
     if(!chessReviewData||chessReviewData.running)return;
     const runId=++chessReviewRunId,review=chessReviewData,depth=Number(document.getElementById('chess-review-depth').value)||10;
-    review.depth=depth;review.running=true;review.completed=false;review.analysis=[];review.positions=[];
+    review.depth=depth;review.running=true;review.completed=false;review.analysis=[];review.positions=[];review.index=0;
     chessReviewCancelled=false;document.getElementById('chess-review-progress-fill').style.width='0%';
     document.getElementById('chess-review-note-copy').textContent='Stockfish is evaluating every position. You can cancel at any time.';
     renderChessReview();
@@ -1225,6 +1233,7 @@
         const result=await stockfishSearch(review.fens[index],depth);
         if(chessReviewCancelled||runId!==chessReviewRunId)break;
         review.positions.push(result);
+        review.index=index;
         if(index>0){
           const move=review.moves[index-1],before=review.positions[index-1],after=result;
           const loss=ChessReviewUtils.centipawnLoss(before.scoreWhiteCp,after.scoreWhiteCp,move.color);
@@ -1238,6 +1247,7 @@
         document.getElementById('chess-review-progress').textContent='Analysing '+(index+1)+' / '+review.fens.length+' positions · depth '+depth;
       }
       review.completed=!chessReviewCancelled&&review.positions.length===review.fens.length;
+      if(review.completed)review.index=review.moves.length;
       document.getElementById('chess-review-note-copy').textContent=review.completed
         ?'Review completed locally with Stockfish. Classifications and accuracy are educational estimates based on centipawn loss.'
         :'Review stopped before every position was analysed. Run it again to complete the report.';
