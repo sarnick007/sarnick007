@@ -39,6 +39,13 @@ jobs:
       - name: Test chess review and evaluation utilities
         run: node --test site/tests/chess-review-utils.test.cjs
 
+      - name: Verify Chess Arena piece assets
+        run: |
+          for piece in wk wq wr wb wn wp bk bq br bb bn bp; do
+            test -s "site/pieces/$piece.svg"
+          done
+          grep -q "Sahne-Chess-Checkers-Pieces" THIRD_PARTY_NOTICES.md
+
       - name: Verify Stockfish 19 browser engine assets
         run: |
           curl -fsSL --retry 3 https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-lite-single.js -o /tmp/stockfish-19-lite-single.js
