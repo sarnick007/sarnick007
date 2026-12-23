@@ -46,3 +46,31 @@ test('Evaluation conversion remains bounded and correctly oriented',()=>{
   assert.equal(U.formatEvaluation(0,3),'M3');
   assert.equal(U.formatEvaluation(0,-2),'-M2');
 });
+
+test('Stockfish UCI centipawn info is parsed and normalized for White',()=>{
+  const line='info depth 12 seldepth 18 multipv 1 score cp -34 nodes 18200 nps 260000 time 70 pv e2e4 e7e5 g1f3';
+  const parsed=U.parseStockfishInfo(line,'b');
+  assert.equal(parsed.depth,12);
+  assert.equal(parsed.scoreType,'cp');
+  assert.equal(parsed.score,-34);
+  assert.equal(parsed.scoreWhiteCp,34);
+  assert.equal(parsed.mateWhite,null);
+  assert.equal(parsed.pv,'e2e4 e7e5 g1f3');
+});
+
+test('Stockfish mate scores are normalized from side-to-move to White',()=>{
+  const white=U.parseStockfishInfo('info depth 16 score mate 3 pv f7f8q','w');
+  const black=U.parseStockfishInfo('info depth 16 score mate -4 pv e8e7','b');
+  assert.equal(white.mateWhite,3);
+  assert.equal(white.scoreWhiteCp,100000);
+  assert.equal(black.mateWhite,4);
+  assert.equal(black.scoreWhiteCp,100000);
+});
+
+test('Stockfish bound and multipv lines do not masquerade as the main evaluation',()=>{
+  const bound=U.parseStockfishInfo('info depth 8 score cp 45 lowerbound pv e2e4','w');
+  assert.equal(bound.bound,'lowerbound');
+  assert.equal(U.parseStockfishInfo('info depth 8 multipv 2 score cp 75 pv d2d4','w'),null);
+  assert.equal(U.parseStockfishInfo('info depth 8 nodes 50 pv e2e4','w'),null);
+  assert.equal(U.parseStockfishInfo('bestmove e2e4','w'),null);
+});
