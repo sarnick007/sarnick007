@@ -27,3 +27,14 @@ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
 CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
+
+
+## Sahne chess piece artwork
+
+Chess Arena includes the twelve SVG chess pieces in `site/pieces/` from **Sahne-Chess-Checkers-Pieces** by BarioIsCoding:
+
+- Source: https://github.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces
+- Original asset directory: https://github.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces/tree/main/chess
+- License: MIT No Attribution (MIT-0): https://github.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces/blob/main/LICENSE
+
+The assets are redistributed under their original MIT-0 license. They use Staunton-inspired silhouettes and are not copied from Chess.com.
